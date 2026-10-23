@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-version" content="3">
+<title>APIs &amp; ASP.NET Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nusu.css">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js" defer></script>
+</head>
+<body>
+<div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stage">
+
+<!-- 1. Title -->
+<section class="slide" aria-label="Slide 1: Title">
+  <div class="wrap">
+    <div class="logo-lockup" data-a style="--i:0"><img src="nusu-logo.svg" alt=""><span>NILE UNIVERSITY<br>STUDENT UNION</span></div>
+    <svg class="graph title-graph" viewBox="0 0 760 130" aria-hidden="true">
+      <path pathLength="1" stroke="var(--git)" d="M60 65 C200 8 560 8 700 65" style="--d:.1s"/>
+      <path pathLength="1" stroke="var(--db)" d="M700 65 C560 122 200 122 60 65" style="--d:.7s"/>
+      <circle cx="60" cy="65" r="12" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:.2s"/>
+      <circle class="ring" cx="700" cy="65" r="12"/><circle cx="700" cy="65" r="12" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:.6s"/>
+      <text x="22" y="70" text-anchor="end" style="--d:.4s">client</text>
+      <text x="380" y="18" text-anchor="middle" style="--d:.9s">GET /api/users/42</text>
+      <text x="380" y="126" text-anchor="middle" style="--d:1.3s">200 OK · JSON</text>
+      <text x="725" y="70" style="--d:.8s">server</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="2.6s" begin="1.6s" repeatCount="indefinite" path="M60 65 C200 8 560 8 700 65"/></circle>
+      <circle class="packet" r="5" fill="var(--git)"><animateMotion dur="2.6s" begin="2.9s" repeatCount="indefinite" path="M700 65 C560 122 200 122 60 65"/></circle>
+    </svg>
+    <h1 data-a style="--i:2"><span class="git">APIs</span> &amp;<br><span class="db">ASP.NET Core</span></h1>
+    <p class="title-sub lead" data-a style="--i:4">How apps talk to each other, and how to build a REST API in C#.</p>
+    <p class="hint" data-a style="--i:6">Week 01 · Session 02</p>
+  </div>
+</section>
+
+<!-- 2. What is an API -->
+<section class="slide" aria-label="Slide 2: What is an API">
+  <div class="wrap">
+    <h2 data-a>An API is a <span class="git">menu</span> for your app</h2>
+    <svg class="graph flow-graph" viewBox="0 0 1000 150" aria-hidden="true">
+      <path pathLength="1" stroke="var(--git)" d="M80 80 H920" style="--d:.2s"/>
+      <circle cx="80" cy="80" r="12" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:.3s"/>
+      <circle class="ring" cx="500" cy="80" r="14"/><circle cx="500" cy="80" r="14" fill="var(--git)" style="--d:.8s"/>
+      <circle cx="920" cy="80" r="12" fill="var(--bg)" stroke="var(--db)" stroke-width="3" style="--d:1.3s"/>
+      <text x="80" y="128" text-anchor="middle" style="--d:.5s">client</text>
+      <text x="500" y="128" text-anchor="middle" style="--d:1s">API server</text>
+      <text x="920" y="128" text-anchor="middle" style="--d:1.5s">database</text>
+      <text x="290" y="58" text-anchor="middle" style="--d:1.7s">request</text>
+      <text x="710" y="58" text-anchor="middle" style="--d:1.9s">query</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="3.2s" begin="2s" repeatCount="indefinite" path="M80 80 H920"/></circle>
+      <circle class="packet" r="5" fill="var(--git)"><animateMotion dur="3.2s" begin="3.6s" repeatCount="indefinite" path="M920 80 H80"/></circle>
+    </svg>
+    <div class="steps">
+      <div data-a style="--i:6"><b>client</b><p>The app that asks: a website, a phone app, or another server.</p></div>
+      <div data-a style="--i:7"><b>API</b><p>The list of things you are allowed to ask for, and the rules for asking.</p></div>
+      <div data-a style="--i:8"><b>database</b><p>Where the data lives. Only the API talks to it, never the client.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Types of APIs -->
+<section class="slide" aria-label="Slide 3: Types of APIs">
+  <div class="wrap">
+    <h2 data-a>Three ways to <span class="git">build an API</span></h2>
+    <svg class="graph lanes" viewBox="0 0 1000 250" aria-hidden="true">
+      <text x="190" y="-2" text-anchor="middle" style="--d:.1s">client</text>
+      <text x="860" y="-2" text-anchor="middle" style="--d:.1s">server</text>
+      <text class="lane-name" x="0" y="46" style="--d:0.2s">GraphQL</text>
+      <path pathLength="1" stroke="var(--db)" d="M190 40 H860" style="--d:0.3s"/>
+      <circle cx="190" cy="40" r="8" fill="var(--bg)" stroke="var(--db)" stroke-width="3" style="--d:0.4s"/>
+      <circle cx="860" cy="40" r="8" fill="var(--db)" style="--d:0.6s"/>
+      <text x="525" y="26" text-anchor="middle" class="lane-ask" style="--d:0.7s">query { user(id: 42) { name } }</text>
+      <text x="525" y="70" text-anchor="middle" style="--d:0.9s">only the fields you asked for</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="2.6s" begin="1.6s" repeatCount="indefinite" path="M190 40 H860"/></circle>
+      <circle class="packet" r="5" fill="var(--db)"><animateMotion dur="2.6s" begin="2.90s" repeatCount="indefinite" path="M860 40 H190"/></circle>
+      <text class="lane-name" x="0" y="131" style="--d:0.5s">gRPC</text>
+      <path pathLength="1" stroke="var(--blue)" d="M190 125 H860" style="--d:0.6s"/>
+      <circle cx="190" cy="125" r="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="3" style="--d:0.7s"/>
+      <circle cx="860" cy="125" r="8" fill="var(--blue)" style="--d:0.9s"/>
+      <text x="525" y="111" text-anchor="middle" class="lane-ask" style="--d:1.0s">GetUser(id: 42)</text>
+      <text x="525" y="155" text-anchor="middle" style="--d:1.2s">tiny binary message, very fast</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="1.2s" begin="1.8s" repeatCount="indefinite" path="M190 125 H860"/></circle>
+      <circle class="packet" r="5" fill="var(--blue)"><animateMotion dur="1.2s" begin="2.40s" repeatCount="indefinite" path="M860 125 H190"/></circle>
+      <text class="lane-name" x="0" y="216" style="--d:0.8s">REST</text>
+      <path pathLength="1" stroke="var(--git)" d="M190 210 H860" style="--d:0.9s"/>
+      <circle cx="190" cy="210" r="8" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:1.0s"/>
+      <circle cx="860" cy="210" r="8" fill="var(--git)" style="--d:1.2s"/>
+      <text x="525" y="196" text-anchor="middle" class="lane-ask" style="--d:1.3s">GET /users/42</text>
+      <text x="525" y="240" text-anchor="middle" style="--d:1.5s">JSON for that resource</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="2s" begin="2s" repeatCount="indefinite" path="M190 210 H860"/></circle>
+      <circle class="packet" r="5" fill="var(--git)"><animateMotion dur="2s" begin="3.00s" repeatCount="indefinite" path="M860 210 H190"/></circle>
+    </svg>
+    <div class="terms">
+      <div data-a style="--i:8"><b>GraphQL</b><p>Best when apps need flexible data, like dashboards and mobile apps.</p></div>
+      <div data-a style="--i:9"><b>gRPC</b><p>Best for services inside a system talking to each other fast.</p></div>
+      <div data-a style="--i:10"><b>REST</b><p>Best for public web APIs and most apps. It is what we build today.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. GraphQL -->
+<section class="slide" aria-label="Slide 4: GraphQL">
+  <div class="wrap">
+    <h2 data-a><span class="git">GraphQL</span>: ask for exactly what you need</h2>
+    <div class="cols">
+      <div class="stack">
+        <div class="term" data-a style="--i:2">
+          <div class="term-bar"><i></i><i></i><i></i><span>POST /graphql</span></div>
+<pre><span class="k">query</span> {
+  user(id: 42) {
+    name
+    courses { title }
+  }
+}</pre>
+        </div>
+        <div class="term" data-a style="--i:3">
+          <div class="term-bar"><i></i><i></i><i></i><span>response</span></div>
+<pre class="type"><span style="--i:2">{ <span class="s">"data"</span>: { <span class="s">"user"</span>: {</span><span style="--i:3">    <span class="s">"name"</span>: <span class="s">"Sara Ali"</span>,</span><span style="--i:4">    <span class="s">"courses"</span>: [{ <span class="s">"title"</span>: <span class="s">"Databases"</span> }]</span><span style="--i:5">} } }<i class="cursor"></i></span></pre>
+        </div>
+      </div>
+      <div class="rules">
+        <div data-a style="--i:4"><h3 class="git">One endpoint</h3><p>Every request goes to <code>/graphql</code>. The query says what you want.</p></div>
+        <div data-a style="--i:5"><h3 class="db">No extra data</h3><p>You get the fields you listed and nothing else, in one round trip.</p></div>
+        <div data-a style="--i:6"><h3 style="color:var(--red)">The cost</h3><p>More setup on the server, and caching is harder than with plain URLs.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. gRPC -->
+<section class="slide" aria-label="Slide 5: gRPC">
+  <div class="wrap">
+    <h2 data-a><span class="git">gRPC</span>: call a function on another server</h2>
+    <div class="cols">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>users.proto</span></div>
+<pre><span class="k">service</span> <span class="n">UserService</span> {
+  <span class="k">rpc</span> GetUser (<span class="n">UserRequest</span>) <span class="k">returns</span> (<span class="n">User</span>);
+}
+
+<span class="k">message</span> <span class="n">UserRequest</span> {
+  <span class="k">int32</span> id = 1;
+}
+
+<span class="k">message</span> <span class="n">User</span> {
+  <span class="k">int32</span>  id   = 1;
+  <span class="k">string</span> name = 2;
+}</pre>
+      </div>
+      <div class="rules">
+        <div data-a style="--i:4"><h3 class="git">Contract first</h3><p>A <code>.proto</code> file defines every call. .NET generates the C# client and server from it.</p></div>
+        <div data-a style="--i:5"><h3 class="db">Very fast</h3><p>Small binary messages over HTTP/2, much lighter than JSON text.</p></div>
+        <div data-a style="--i:6"><h3 style="color:var(--red)">The cost</h3><p>Browsers can't call it directly, and you can't read the messages by eye.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. REST -->
+<section class="slide" aria-label="Slide 6: REST">
+  <div class="wrap">
+    <h2 data-a><span class="git">REST</span>: the web's default</h2>
+    <div class="steps" style="grid-template-columns: repeat(2, 1fr); gap: 32px 56px;">
+      <div data-a style="--i:6"><b>resources</b><p>Everything is a thing with its own URL: <code>/users</code>, <code>/users/42</code>, <code>/courses</code>.</p></div>
+      <div data-a style="--i:7"><b>HTTP methods</b><p>The method says what to do with it: GET reads, POST creates, PUT updates, DELETE removes.</p></div>
+      <div data-a style="--i:8"><b>stateless</b><p>Every request carries everything it needs. The server remembers nothing between calls.</p></div>
+      <div data-a style="--i:9"><b>JSON</b><p>Plain text data that any client can read: browsers, phones, other servers.</p></div>
+    </div>
+    <p class="try lead" data-a style="--i:11">Simple, works in every browser, easy to cache. That's why most APIs you'll use are REST.</p>
+  </div>
+</section>
+
+<!-- 7. REST URLs -->
+<section class="slide" aria-label="Slide 7: Designing REST URLs">
+  <div class="wrap">
+    <h2 data-a>URLs are <span class="git">nouns</span>, methods are <span class="db">verbs</span></h2>
+    <div class="vs">
+      <div>
+        <h3 style="color:var(--red)">Not REST</h3>
+        <p>The action is hidden inside the URL.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>avoid</span></div>
+<pre>GET  /getUser?id=42
+POST /createUser
+POST /updateUser/42
+GET  /deleteUser/42
+GET  /getCoursesForUser/42</pre>
+        </div>
+        <p class="eg">Every new action needs a new URL to learn.</p>
+      </div>
+      <div class="vs-mid" aria-hidden="true"></div>
+      <div>
+        <h3 class="git">REST</h3>
+        <p>One URL per resource. The method says what happens.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>prefer</span></div>
+<pre><span class="p">GET</span>    /users/42
+<span class="p">POST</span>   /users
+<span class="p">PUT</span>    /users/42
+<span class="k">DELETE</span> /users/42
+<span class="p">GET</span>    /users/42/courses</pre>
+        </div>
+        <p class="eg">Use <b>plural nouns</b> and <b>nest</b> related things: a user's courses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. HTTP request and response -->
+<section class="slide" aria-label="Slide 8: Anatomy of an HTTP request">
+  <div class="wrap">
+    <h2 data-a>Anatomy of an <span class="git">HTTP</span> call</h2>
+    <div class="cols">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>request</span></div>
+<pre class="type"><span style="--i:0"><span class="p">GET</span> /api/users/42 HTTP/1.1</span><span style="--i:1"><span class="k">Host:</span> api.nusu.org</span><span style="--i:2"><span class="k">Accept:</span> application/json</span><span style="--i:3"><span class="k">Authorization:</span> Bearer eyJhbGci...</span></pre>
+      </div>
+      <div class="term" data-a style="--i:4">
+        <div class="term-bar"><i></i><i></i><i></i><span>response</span></div>
+<pre class="type"><span style="--i:4">HTTP/1.1 <span class="p">200 OK</span></span><span style="--i:5"><span class="k">Content-Type:</span> application/json</span><span style="--i:6">&nbsp;</span><span style="--i:7">{ <span class="s">"id"</span>: 42, <span class="s">"name"</span>: <span class="s">"Sara Ali"</span> }<i class="cursor"></i></span></pre>
+      </div>
+    </div>
+    <div class="terms">
+      <div data-a style="--i:8"><b>method + path</b><p>What you want, and which resource you want it from.</p></div>
+      <div data-a style="--i:9"><b>headers</b><p>Extra details: the format you accept, and who you are.</p></div>
+      <div data-a style="--i:10"><b>body</b><p>The data itself, usually JSON. GET has none; POST and PUT do.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Methods and status codes -->
+<section class="slide" aria-label="Slide 9: Methods and status codes">
+  <div class="wrap">
+    <h2 data-a>Methods say <span class="git">what</span>. Codes say <span class="db">how it went</span>.</h2>
+    <div class="cols">
+      <div class="table-wrap" data-a style="--i:2">
+        <table>
+          <caption>HTTP methods</caption>
+          <thead><tr><th>method</th><th>does</th><th>example</th></tr></thead>
+          <tbody>
+            <tr style="--i:0"><td><span class="verb">GET</span></td><td>read</td><td>GET /users</td></tr>
+            <tr style="--i:1"><td><span class="verb post">POST</span></td><td>create</td><td>POST /users</td></tr>
+            <tr style="--i:2"><td><span class="verb put">PUT</span></td><td>update</td><td>PUT /users/42</td></tr>
+            <tr style="--i:3"><td><span class="verb del">DELETE</span></td><td>remove</td><td>DELETE /users/42</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rules">
+        <div data-a style="--i:4"><h3 class="git">2xx: it worked</h3><p><code>200 OK</code> for a read, <code>201 Created</code> after a POST, <code>204 No Content</code> after a DELETE.</p></div>
+        <div data-a style="--i:5"><h3 class="db">4xx: you asked wrong</h3><p><code>400 Bad Request</code> for bad input, <code>404 Not Found</code> when it does not exist.</p></div>
+        <div data-a style="--i:6"><h3 style="color:var(--red)">5xx: the server broke</h3><p><code>500 Internal Server Error</code>. Not the client's fault: check the server logs.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. C# basics -->
+<section class="slide" aria-label="Slide 10: C# in one minute">
+  <div class="wrap">
+    <h2 data-a><span class="git">C#</span> in one minute</h2>
+    <div class="cols">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>User.cs</span></div>
+<pre><span class="k">public class</span> <span class="n">User</span>
+{
+    <span class="k">public int</span> Id { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public string</span> Name { <span class="k">get</span>; <span class="k">set</span>; } = <span class="s">""</span>;
+    <span class="k">public string</span> City { <span class="k">get</span>; <span class="k">set</span>; } = <span class="s">""</span>;
+
+    <span class="k">public string</span> Greet() =&gt; <span class="s">$"Hi, I'm {Name}"</span>;
+}
+
+<span class="k">var</span> sara = <span class="k">new</span> <span class="n">User</span> { Id = 1, Name = <span class="s">"Sara"</span> };
+Console.WriteLine(sara.Greet());  <span class="c">// Hi, I'm Sara</span><i class="cursor"></i></pre>
+      </div>
+      <div class="rules">
+        <div data-a style="--i:4"><h3 class="git">Typed</h3><p>Every value has a type, like <code>int</code>, <code>string</code> or <code>User</code>. The compiler catches mistakes before the code runs.</p></div>
+        <div data-a style="--i:5"><h3 class="db">Classes</h3><p>A class describes your data. <code>User</code> is exactly what our API will send as JSON.</p></div>
+        <div data-a style="--i:6"><h3 class="git">.NET</h3><p>The platform that runs C# on Windows, Linux and Mac, with a huge standard library.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. ASP.NET Core REST API -->
+<section class="slide" aria-label="Slide 11: A REST API in ASP.NET Core">
+  <div class="wrap">
+    <h2 data-a>A REST API in <span class="git">ASP.NET Core</span></h2>
+    <div class="cols" style="grid-template-columns: 1.3fr 1fr">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>Program.cs</span></div>
+<pre><span class="k">var</span> builder = WebApplication.CreateBuilder(args);
+<span class="k">var</span> app = builder.Build();
+<span class="k">var</span> users = <span class="k">new</span> List&lt;<span class="n">User</span>&gt;();
+
+app.MapGet(<span class="s">"/users"</span>, () =&gt; users);
+
+app.MapGet(<span class="s">"/users/{id}"</span>, (<span class="k">int</span> id) =&gt;
+    users.Find(u =&gt; u.Id == id) <span class="k">is</span> { } user
+        ? Results.Ok(user)            <span class="c">// 200</span>
+        : Results.NotFound());        <span class="c">// 404</span>
+
+app.MapPost(<span class="s">"/users"</span>, (<span class="n">User</span> user) =&gt;   <span class="c">// 201</span>
+{
+    users.Add(user);
+    <span class="k">return</span> Results.Created(<span class="s">$"/users/{user.Id}"</span>, user);
+});
+
+app.Run();</pre>
+      </div>
+      <div class="stack">
+        <div class="term" data-a style="--i:4">
+          <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="type"><span style="--i:0"><span class="p">$</span> dotnet new web -n NusuApi</span><span style="--i:1"><span class="p">$</span> cd NusuApi</span><span style="--i:2"><span class="p">$</span> dotnet run</span><span style="--i:3"><span class="c">Now listening on: http://localhost:5000</span></span><span style="--i:4"><span class="p">$</span> <i class="cursor"></i></span></pre>
+        </div>
+        <div class="why">
+          <div data-a style="--i:6"><h3>One line per endpoint</h3><p><code>MapGet</code>, <code>MapPost</code>, <code>MapPut</code> and <code>MapDelete</code> match the HTTP methods.</p></div>
+          <div data-a style="--i:7"><h3>JSON in, JSON out</h3><p>The <code>User</code> in <code>MapPost</code> is read from the request body for you.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Scalar -->
+<section class="slide" aria-label="Slide 12: Scalar">
+  <div class="wrap">
+    <h2 data-a><span class="git">Scalar</span>: try your API in the browser</h2>
+    <div class="cols">
+      <div class="pr api" data-a style="--i:2">
+        <div class="pr-head">
+          <span class="pill"><i class="live"></i>Scalar</span>
+          <span class="pr-title">NusuApi</span>
+          <span class="mono" style="color:var(--muted)">/scalar</span>
+        </div>
+        <ul>
+          <li style="--i:0"><span class="verb">GET</span><span><strong>/users</strong> · list all users</span></li>
+          <li style="--i:1"><span class="verb">GET</span><span><strong>/users/{id}</strong> · one user</span></li>
+          <li style="--i:2"><span class="verb post">POST</span><span><strong>/users</strong> · create a user</span></li>
+          <li style="--i:3"><span class="verb put">PUT</span><span><strong>/users/{id}</strong> · update a user</span></li>
+          <li style="--i:4"><span class="verb del">DELETE</span><span><strong>/users/{id}</strong> · remove a user</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="why">
+          <div data-a style="--i:4"><h3 class="git">A live reference</h3><p>Every endpoint listed with its inputs and outputs, built from your code automatically.</p></div>
+          <div data-a style="--i:5"><h3 class="db">Send real requests</h3><p>Fill in a body, press send, and see the status code and JSON that come back.</p></div>
+        </div>
+        <div class="term" data-a style="--i:6">
+          <div class="term-bar"><i></i><i></i><i></i><span>setup</span></div>
+<pre><span class="p">$</span> dotnet add package Scalar.AspNetCore
+
+<span class="c">// Program.cs</span>
+builder.Services.AddOpenApi();
+<span class="c">// ...</span>
+app.MapOpenApi();
+app.MapScalarApiReference();   <span class="c">// open /scalar</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Recap -->
+<section class="slide" aria-label="Slide 13: Recap">
+  <div class="wrap">
+    <h2 data-a>Recap</h2>
+    <ul class="recap">
+      <li data-a style="--i:1"><b class="git">API types</b><p>GraphQL picks exact fields, gRPC is fast binary calls, REST is the web's default.</p></li>
+      <li data-a style="--i:2"><b class="git">REST</b><p>Resources with URLs, HTTP methods as verbs, stateless, JSON.</p></li>
+      <li data-a style="--i:3"><b class="db">HTTP</b><p>Method, path, headers and body go in. A status code and JSON come back.</p></li>
+      <li data-a style="--i:4"><b class="db">ASP.NET Core</b><p><code>MapGet</code>, <code>MapPost</code> and friends turn C# into endpoints.</p></li>
+      <li data-a style="--i:5"><b>Scalar</b><p>A page to explore and test every endpoint in the browser.</p></li>
+    </ul>
+    <p class="try lead" data-a style="--i:7">Try it: build GET and POST /users, open /scalar, and create your first user.</p>
+  </div>
+</section>
+
+<div class="brand" aria-hidden="true"><img src="nusu-logo.svg" alt=""><span>NUSU</span></div>
+<div class="counter" aria-live="polite"><b id="cur">01</b> / <span id="tot">13</span></div>
+<div class="progress" id="bar"></div>
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>

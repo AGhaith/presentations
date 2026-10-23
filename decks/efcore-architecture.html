@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-version" content="2">
+<title>EF Core &amp; Clean Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nusu.css">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js" defer></script>
+</head>
+<body>
+<div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stage">
+
+<!-- 1. Title -->
+<section class="slide" aria-label="Slide 1: Title">
+  <div class="wrap">
+    <div class="logo-lockup" data-a style="--i:0"><img src="nusu-logo.svg" alt=""><span>NILE UNIVERSITY<br>STUDENT UNION</span></div>
+    <svg class="graph title-graph" viewBox="0 0 760 130" aria-hidden="true">
+      <path pathLength="1" stroke="var(--git)" d="M40 70 H720" style="--d:.1s"/>
+      <circle cx="40" cy="70" r="11" fill="var(--git)" style="--d:.2s"/>
+      <circle cx="267" cy="70" r="11" fill="var(--git)" style="--d:.45s"/>
+      <circle cx="494" cy="70" r="11" fill="var(--git)" style="--d:.7s"/>
+      <circle class="ring" cx="720" cy="70" r="12"/><circle cx="720" cy="70" r="12" fill="var(--bg)" stroke="var(--db)" stroke-width="3" style="--d:.95s"/>
+      <text x="40" y="112" text-anchor="middle" style="--d:.4s">API</text>
+      <text x="267" y="112" text-anchor="middle" style="--d:.65s">service</text>
+      <text x="494" y="112" text-anchor="middle" style="--d:.9s">EF Core</text>
+      <text x="720" y="112" text-anchor="middle" style="--d:1.15s">database</text>
+      <text x="380" y="30" text-anchor="middle" style="--d:1.4s">await db.Users.ToListAsync()</text>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="2.8s" begin="1.6s" repeatCount="indefinite" path="M40 70 H720"/></circle>
+      <circle class="packet" r="5" fill="var(--git)"><animateMotion dur="2.8s" begin="3s" repeatCount="indefinite" path="M720 70 H40"/></circle>
+    </svg>
+    <h1 data-a style="--i:2"><span class="git">EF Core</span> &amp;<br><span class="db">Clean Architecture</span></h1>
+    <p class="title-sub lead" data-a style="--i:4">Talking to the database in C#, and wiring an app that stays easy to change.</p>
+    <p class="hint" data-a style="--i:6">Week 02 · Session 02</p>
+  </div>
+</section>
+
+<!-- 2. EF Core -->
+<section class="slide" aria-label="Slide 2: EF Core">
+  <div class="wrap">
+    <h2 data-a><span class="git">EF Core</span>: tables as C# classes</h2>
+    <div class="vs">
+      <div>
+        <h3 class="git">C# class</h3>
+        <p>You write classes. EF Core works out the tables.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>AppDb.cs</span></div>
+<pre><span class="k">public class</span> <span class="n">User</span>
+{
+    <span class="k">public int</span> Id { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public string</span> Name { <span class="k">get</span>; <span class="k">set</span>; } = <span class="s">""</span>;
+    <span class="k">public string</span> City { <span class="k">get</span>; <span class="k">set</span>; } = <span class="s">""</span>;
+}
+
+<span class="k">public class</span> <span class="n">AppDb</span>(DbContextOptions&lt;<span class="n">AppDb</span>&gt; o) : DbContext(o)
+{
+    <span class="k">public</span> DbSet&lt;<span class="n">User</span>&gt; Users =&gt; Set&lt;<span class="n">User</span>&gt;();
+}</pre>
+        </div>
+      </div>
+      <div class="vs-mid" aria-hidden="true"></div>
+      <div>
+        <h3 class="db">Database table</h3>
+        <p>Each object becomes a row. Each property becomes a column.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>table: Users</caption>
+            <thead><tr><th>Id</th><th>Name</th><th>City</th></tr></thead>
+            <tbody>
+              <tr style="--i:0"><td>1</td><td>Sara Ali</td><td>Cairo</td></tr>
+              <tr style="--i:1"><td>2</td><td>Omar Nabil</td><td>Alexandria</td></tr>
+              <tr style="--i:2"><td>3</td><td>Lina Fawzy</td><td>Cairo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="eg">EF Core is an <b>ORM</b>: it maps objects to rows, so you rarely write SQL by hand.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LINQ -->
+<section class="slide" aria-label="Slide 3: LINQ">
+  <div class="wrap">
+    <h2 data-a><span class="git">LINQ</span>: ask the database in C#</h2>
+    <div class="cols">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>you write</span></div>
+<pre><span class="k">var</span> names = <span class="k">await</span> db.Users
+    .Where(u =&gt; u.City == <span class="s">"Cairo"</span>)
+    .OrderBy(u =&gt; u.Name)
+    .Select(u =&gt; u.Name)
+    .ToListAsync();</pre>
+      </div>
+      <div class="term" data-a style="--i:4">
+        <div class="term-bar"><i></i><i></i><i></i><span>EF Core sends</span></div>
+<pre class="type"><span style="--i:2"><span class="k">SELECT</span> u.Name</span><span style="--i:3"><span class="k">FROM</span>   Users <span class="k">AS</span> u</span><span style="--i:4"><span class="k">WHERE</span>  u.City = <span class="s">'Cairo'</span></span><span style="--i:5"><span class="k">ORDER BY</span> u.Name;<i class="cursor"></i></span></pre>
+      </div>
+    </div>
+    <div class="terms">
+      <div data-a style="--i:8"><b>Where</b><p>Keeps only the rows that match, like SQL <code>WHERE</code>.</p></div>
+      <div data-a style="--i:9"><b>OrderBy</b><p>Sorts the results, like <code>ORDER BY</code>.</p></div>
+      <div data-a style="--i:10"><b>Select</b><p>Picks the columns you need, like <code>SELECT</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Migrations -->
+<section class="slide" aria-label="Slide 4: Migrations">
+  <div class="wrap">
+    <h2 data-a>Migrations: change the database <span class="git">safely</span></h2>
+    <div class="cols">
+      <div class="term" data-a style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="type"><span style="--i:0"><span class="p">$</span> dotnet ef migrations add AddCity</span><span style="--i:1"><span class="c">Build succeeded.</span></span><span style="--i:2"><span class="c">Done. To undo this action, use 'ef migrations remove'</span></span><span style="--i:3">&nbsp;</span><span style="--i:4"><span class="p">$</span> dotnet ef database update</span><span style="--i:5"><span class="c">Applying migration '20261022_AddCity'.</span></span><span style="--i:6"><span class="c">Done.</span></span><span style="--i:7"><span class="p">$</span> <i class="cursor"></i></span></pre>
+      </div>
+      <div class="rules">
+        <div data-a style="--i:4"><h3 class="git">1. Change the class</h3><p>Add a <code>City</code> property to <code>User</code>.</p></div>
+        <div data-a style="--i:5"><h3 class="db">2. Add a migration</h3><p>EF Core writes the change as a file in <code>Migrations/</code>. Commit it to Git like any other code.</p></div>
+        <div data-a style="--i:6"><h3>3. Update the database</h3><p>Every teammate runs the same files, so every database ends up the same.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Dependency injection -->
+<section class="slide" aria-label="Slide 5: Dependency injection">
+  <div class="wrap">
+    <h2 data-a><span class="git">Dependency injection</span></h2>
+    <div class="vs">
+      <div>
+        <h3 style="color:var(--red)">Without DI</h3>
+        <p>The class builds its own helper, so it is stuck with email forever and hard to test.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>EnrollService.cs</span></div>
+<pre><span class="k">public class</span> <span class="n">EnrollService</span>
+{
+    <span class="k">private readonly</span> <span class="n">EmailNotifier</span> _n = <span class="k">new</span>();
+}</pre>
+        </div>
+      </div>
+      <div class="vs-mid" aria-hidden="true"></div>
+      <div>
+        <h3 class="git">With DI</h3>
+        <p>The class asks for an interface. The app decides which class to hand over.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>EnrollService.cs + Program.cs</span></div>
+<pre><span class="k">public class</span> <span class="n">EnrollService</span>(<span class="n">INotifier</span> notifier) { ... }
+
+<span class="c">// Program.cs</span>
+builder.Services.AddScoped&lt;<span class="n">INotifier</span>, <span class="n">EmailNotifier</span>&gt;();
+builder.Services.AddScoped&lt;<span class="n">EnrollService</span>&gt;();</pre>
+        </div>
+      </div>
+    </div>
+    <div class="terms">
+      <div data-a style="--i:6"><b>Transient</b><p>A new object every time someone asks.</p></div>
+      <div data-a style="--i:7"><b>Scoped</b><p>One object per web request. Right for <code>DbContext</code>.</p></div>
+      <div data-a style="--i:8"><b>Singleton</b><p>One object for the whole app, shared by everyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Async -->
+<section class="slide" aria-label="Slide 6: Async programming">
+  <div class="wrap">
+    <h2 data-a><span class="git">Async</span>: don't wait around</h2>
+    <div class="cols">
+      <div class="rules">
+        <div data-a style="--i:2"><h3 style="color:var(--red)">Synchronous</h3><p>The thread waits while the database answers. Like a waiter standing at the kitchen door.</p></div>
+        <div data-a style="--i:3"><h3 class="git">Asynchronous</h3><p>The thread is freed while it waits, and serves other requests in the meantime.</p></div>
+        <div data-a style="--i:4"><h3 class="db">The rule</h3><p>If a method calls the database, the network or a file: make it <code>async</code>, return a <code>Task</code>, and <code>await</code> it.</p></div>
+      </div>
+      <div class="term" data-a style="--i:5">
+        <div class="term-bar"><i></i><i></i><i></i><span>UserService.cs</span></div>
+<pre><span class="k">public async</span> Task&lt;<span class="n">User</span>?&gt; GetUserAsync(<span class="k">int</span> id)
+{
+    <span class="c">// the thread is free while the database works</span>
+    <span class="k">return await</span> db.Users.FindAsync(id);
+}
+
+app.MapGet(<span class="s">"/users/{id}"</span>, <span class="k">async</span> (<span class="k">int</span> id, <span class="n">UserService</span> s) =&gt;
+    <span class="k">await</span> s.GetUserAsync(id) <span class="k">is</span> { } u
+        ? Results.Ok(u)
+        : Results.NotFound());<i class="cursor"></i></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Clean architecture -->
+<section class="slide" aria-label="Slide 7: Clean architecture">
+  <div class="wrap">
+    <h2 data-a><span class="git">Clean</span> Architecture</h2>
+    <div class="cols" style="align-items:center">
+      <svg class="graph rings" viewBox="0 0 420 420" aria-hidden="true">
+        <circle cx="210" cy="210" r="200" fill="#0F305666" stroke="var(--mid)" stroke-width="2" style="--d:.2s"/>
+        <circle cx="210" cy="210" r="150" fill="#0F548D40" stroke="var(--mid)" stroke-width="2" style="--d:.45s"/>
+        <circle cx="210" cy="210" r="100" fill="#018BCE33" stroke="var(--git)" stroke-width="2" style="--d:.7s"/>
+        <circle class="ring" cx="210" cy="210" r="50"/><circle cx="210" cy="210" r="50" fill="var(--git)" style="--d:.95s"/>
+        <text x="210" y="40" style="--d:.5s">API</text>
+        <text x="210" y="90" style="--d:.75s">Infrastructure</text>
+        <text x="210" y="140" style="--d:1s">Application</text>
+        <text x="210" y="216" style="--d:1.2s; fill: var(--bg)">Domain</text>
+      </svg>
+      <div class="rules">
+        <div data-a style="--i:3"><h3 class="git">Domain</h3><p>Entities and rules: <code>Student</code>, <code>Course</code>. No frameworks at all.</p></div>
+        <div data-a style="--i:4"><h3 class="db">Application</h3><p>Use cases like "enroll a student". Uses interfaces only.</p></div>
+        <div data-a style="--i:5"><h3>Infrastructure and API</h3><p>The details: EF Core, email, endpoints. They plug into the interfaces.</p></div>
+        <div data-a style="--i:6"><h3 class="git">The rule</h3><p>Dependencies point inward. The domain never knows the database exists.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Recap -->
+<section class="slide" aria-label="Slide 8: Recap">
+  <div class="wrap">
+    <h2 data-a>Recap</h2>
+    <ul class="recap">
+      <li data-a style="--i:1"><b class="git">EF Core</b><p>Classes become tables, objects become rows.</p></li>
+      <li data-a style="--i:2"><b class="git">LINQ</b><p>Write queries in C#; EF Core turns them into SQL.</p></li>
+      <li data-a style="--i:3"><b class="db">DI</b><p>Classes ask for interfaces; the app decides what they get.</p></li>
+      <li data-a style="--i:4"><b class="db">Async</b><p><code>async</code>, <code>Task</code> and <code>await</code> keep the server free while it waits.</p></li>
+      <li data-a style="--i:5"><b>Clean Arch</b><p>Domain in the middle, details outside, dependencies pointing in.</p></li>
+    </ul>
+    <p class="try lead" data-a style="--i:7">Try it: add EF Core to your /users API, inject a UserService, and make every endpoint async.</p>
+  </div>
+</section>
+
+<div class="brand" aria-hidden="true"><img src="nusu-logo.svg" alt=""><span>NUSU</span></div>
+<div class="counter" aria-live="polite"><b id="cur">01</b> / <span id="tot">08</span></div>
+<div class="progress" id="bar"></div>
+</div>
+
+<script src="deck.js"></script>
+</body>
+</html>
