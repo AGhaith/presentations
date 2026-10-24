@@ -1,6 +1,6 @@
 # Agent notes
 
-Read [README.md](README.md) before any change. It explains how decks, the editor and autosave work.
+Read [README.md](README.md) before any change. It explains how decks, the editor and autosave work. [docs/HANDOFF.md](docs/HANDOFF.md) records past decisions, their reasons, and the open items.
 
 Top rules:
 
