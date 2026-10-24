@@ -27,6 +27,7 @@ function show(n) {
     s.classList.toggle('is-active', k === i);
     s.classList.toggle('is-past', k < i);
     s.setAttribute('aria-hidden', k !== i);
+    s.querySelectorAll('svg').forEach(g => k === i ? g.unpauseAnimations() : g.pauseAnimations()); // SMIL packets only run on the shown slide
   });
   slides[i].scrollTop = 0;
   cur.textContent = pad(i + 1);

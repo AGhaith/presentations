@@ -1,6 +1,6 @@
 # Presentations
 
-HTML slide decks for the NUSU (Nile University Student Union) workshop series, plus an in-browser editor that saves straight back into each deck file. No build step, no framework, no dependencies beyond Python 3 and a modern Chromium browser.
+HTML slide decks for the NUSU (Nile University Student Union) workshop series, plus an in-browser editor that saves straight back into each deck file. No build step, no framework, no dependencies beyond Python 3 and a modern Chromium browser. Fonts are self-hosted, so everything works offline.
 
 ## Run it
 
@@ -26,6 +26,8 @@ decks/
   kit.css             Styles for the toolkit UI only (everything prefixed .kit-).
   nusu.css            Shared NUSU theme: tokens, slide layout, every reusable block and animation.
   nusu-logo.svg       Logo used by .logo-lockup.
+  fonts/              Self-hosted woff2 (latin + latin-ext) and fonts.css: Anton, Poppins, JetBrains Mono
+                      (decks), Schibsted Grotesk (menu and editor UI). Loaded by every deck, index.html and kit.css.
   github-databases.html     Week 1 · Session 1, 18 slides
   apis-aspnet.html          Week 1 · Session 2, 13 slides
   oop-interfaces.html       Week 2 · Session 1, 8 slides
@@ -45,7 +47,7 @@ Every slide is authored at a fixed **1920x1080** size inside `<div class="stage"
 ```html
 <head>
   <meta name="deck-version" content="N">          <!-- bump on every source change, see below -->
-  <!-- Google Fonts: Anton, Poppins 400/500/600, JetBrains Mono 400/500 -->
+  <link rel="stylesheet" href="fonts/fonts.css"> <!-- never link Google Fonts: decks must work offline -->
   <link rel="stylesheet" href="nusu.css">
   <link rel="stylesheet" href="kit.css">
   <script src="kit.js" defer></script>
@@ -95,6 +97,7 @@ State and saving:
 - Diagrams: `svg.graph`. Paths use `pathLength="1"` and `--d` for their draw delay. `circle.ring` ripples, `.packet` travels along a path with `animateMotion`.
 - Misc: `.pr` (pull-request mock), `.verb` (`.post`/`.put`/`.del` HTTP or SQL verb chips), `.pill`, `.defn`, `.logo-lockup`, `.git`/`.db` colour classes.
 - Edit mode freezes looping effects (see the `.kit-edit` rules in `nusu.css`).
+- Performance: every looping CSS animation must be scoped to `.is-active` so it stops on hidden slides. `show()` pauses the SMIL animations (`animateMotion` packets) in every `svg` that is not on the shown slide.
 
 ## Conventions (follow these)
 

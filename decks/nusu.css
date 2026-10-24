@@ -182,7 +182,8 @@
   .try { margin-top: 36px; }
 
   /* ambient loops */
-  .cursor { display: inline-block; width: .55em; height: 1.1em; background: var(--git); vertical-align: -.2em; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+  .cursor { display: inline-block; width: .55em; height: 1.1em; background: var(--git); vertical-align: -.2em; margin-left: 2px; }
+  .is-active .cursor { animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .graph .ring { fill: none; stroke: var(--git); stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; }
   .is-active .graph .ring { animation: ripple 2.4s var(--ease) 2.2s infinite; }
@@ -190,11 +191,13 @@
   .graph .packet { filter: drop-shadow(0 0 6px #8fd0f5); }
   @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-10px); } }
   .is-active .pr { animation: rise .9s var(--ease) both calc(var(--i) * 90ms + 120ms), bob 5s ease-in-out 1.6s infinite alternate; }
-  .live { width: 7px; height: 7px; border-radius: 50%; background: var(--bg); animation: blink 1.6s ease-in-out infinite; }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: var(--bg); }
+  .is-active .live { animation: blink 1.6s ease-in-out infinite; }
   .is-active .vs .term { animation: bob 4.5s ease-in-out 1.2s infinite alternate; }
   .is-active .vs > :last-child .term { animation-delay: 3.4s; }
   .vs-mid { position: relative; overflow: hidden; }
-  .vs-mid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--git) 50%, transparent 60%) 0 0 / 100% 300%; animation: travel 3.2s linear infinite; }
+  .vs-mid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--git) 50%, transparent 60%) 0 0 / 100% 300%; }
+  .is-active .vs-mid::after { animation: travel 3.2s linear infinite; }
   @keyframes travel { from { background-position: 0 100%; } to { background-position: 0 0; } }
   .is-active tr.hit td { animation: match 4.8s var(--ease-io) 2.2s infinite; }
   .is-active tr:not(.hit) td { animation: dim 4.8s var(--ease-io) 2.2s infinite; }
@@ -202,8 +205,10 @@
   @keyframes dim { 15%, 60% { opacity: .5; } 75%, 100% { opacity: 1; } }
   .ci { display: inline-grid; margin-left: 10px; }
   .ci > span { grid-area: 1 / 1; }
-  .ci .run { color: var(--muted); animation: ciRun 5s ease infinite 2.6s; }
-  .ci .ok { color: var(--git); opacity: 0; animation: ciOk 5s ease infinite 2.6s; }
+  .ci .run { color: var(--muted); }
+  .ci .ok { color: var(--git); opacity: 0; }
+  .is-active .ci .run { animation: ciRun 5s ease infinite 2.6s; }
+  .is-active .ci .ok { animation: ciOk 5s ease infinite 2.6s; }
   @keyframes ciRun { 0%, 55% { opacity: 1; } 60%, 95% { opacity: 0; } }
   @keyframes ciOk { 0%, 55% { opacity: 0; } 60%, 95% { opacity: 1; } }
   .steps div, .recap li { position: relative; }
