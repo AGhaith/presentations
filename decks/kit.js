@@ -124,6 +124,7 @@
     warn: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
     play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/>',
     slides: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    export: '<path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/>',
     save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   };
 
@@ -136,6 +137,7 @@
     <a href="../index.html" title="All presentations (M)" aria-label="All presentations">${icon(I.grid)}</a>
     <button data-act="slides" title="All slides (O)" aria-label="All slides">${icon(I.slides)}</button>
     <button data-act="edit" title="Edit (E)" aria-label="Edit">${icon(I.edit)}</button>
+    <button data-act="export" title="Export HTML · one file, works offline" aria-label="Export HTML">${icon(I.export)}</button>
     <button data-act="full" title="Full screen (F)" aria-label="Full screen">${icon(I.present)}</button>`;
   const key = k => `<kbd>${k}</kbd>`;
   const side = document.createElement('aside');
@@ -159,6 +161,7 @@
     <p class="kit-sel-info">Nothing selected</p>
     <button class="kit-row" data-act="dup" disabled>${icon(I.copy)}<span>Duplicate</span>${key('Ctrl D')}</button>
     <button class="kit-row" data-act="delete" disabled>${icon(I.trash)}<span>Delete</span>${key('Del')}</button>
+    <button class="kit-row" data-act="export" title="One file to share · works offline">${icon(I.export)}<span>Export HTML</span></button>
     <div class="kit-status" role="status" aria-live="polite"></div>
     <button class="kit-save" data-act="save">${icon(I.save)}<span>Save to file</span> ${key('Ctrl S')}</button>`;
   const needsSel = [...side.querySelectorAll('[data-act="dup"], [data-act="delete"]')];
@@ -187,13 +190,14 @@
   const toast = msg => {
     const t = document.createElement('div');
     t.className = 'kit-toast';
+    t.setAttribute('role', 'status');
     t.textContent = msg;
     body.append(t);
     setTimeout(() => t.remove(), 2400);
   };
 
   // ---------- selection ----------
-  let mode = 'present', idle, typing = null;
+  let mode = 'edit', idle, typing = null;
   const sel = new Set();
   const positionBox = () => {
     const one = sel.size === 1 && mode === 'edit' && !typing && ov.hidden ? [...sel][0] : null;
@@ -228,11 +232,31 @@
     build();
     wake();
   };
-  const present = () => {
+  const present = async () => {
     closeOverview();
-    setMode('present');
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (document.fullscreenElement) return;
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch (err) {
+      console.error('Could not enter full screen:', err);
+      toast('Could not enter full screen. Click Present to try again.');
+    }
   };
+  const editDeck = async () => {
+    closeOverview();
+    if (!document.fullscreenElement) return;
+    try {
+      await document.exitFullscreen();
+    } catch (err) {
+      console.error('Could not leave full screen:', err);
+      toast('Could not leave full screen. Press Esc to edit.');
+    }
+  };
+  const toggleFullscreen = () => document.fullscreenElement ? editDeck() : present();
+  document.addEventListener('fullscreenchange', () => {
+    closeOverview();
+    setMode(document.fullscreenElement ? 'present' : 'edit');
+  });
 
   // ---------- replay the current slide's animations once, then freeze again ----------
   let playTimer;
@@ -700,9 +724,15 @@
       e.stopImmediatePropagation();
       return;
     }
-    if (!ov.hidden) return overviewKeys(e);
     const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, edit = mode === 'edit';
     const done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (!mod && !e.altKey) {
+      if (e.key === 'Escape' && document.fullscreenElement) return done(), editDeck();
+      if (key === 'e') return done(), editDeck();
+      if (key === 'p') return done(), present();
+      if (key === 'f') return done(), toggleFullscreen();
+    }
+    if (!ov.hidden) return overviewKeys(e);
     if (mod && key === 's') return done(), save();
     if (edit && mod && (key === 'z' || key === 'y')) return done(), (key === 'y' || e.shiftKey ? redo : undo)();
     if (edit && mod && key === 'd' && !strip.contains(document.activeElement)) return done(), duplicate();
@@ -726,13 +756,9 @@
       positionBox();
     } else if (edit && sel.size && (e.key === 'Delete' || e.key === 'Backspace')) remove();
     else if (e.key === 'Escape' && sel.size) select([]);
-    else if (e.key === 'Escape' && edit) setMode('present');
-    else if (key === 'e') setMode(edit ? 'present' : 'edit');
-    else if (key === 'p') present();
     else if (key === 'o') openOverview();
     else if (edit && key === 't') addText();
     else if (edit && key === 'a') play();
-    else if (key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     else if (key === 'm') location.href = '../index.html';
     else { if (sel.size && e.key.startsWith('Arrow')) select([]); return; }
     done();
@@ -743,10 +769,10 @@
     if (!b) return;
     const a = b.dataset.act;
     if (b.dataset.mode === 'present') present();
-    else if (b.dataset.mode === 'edit') setMode('edit');
+    else if (b.dataset.mode === 'edit') editDeck();
     else if (a === 'slides') ov.hidden ? openOverview() : closeOverview();
-    else if (a === 'edit') setMode('edit');
-    else if (a === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    else if (a === 'edit') editDeck();
+    else if (a === 'full') toggleFullscreen();
     else if (a === 'play') play();
     else if (a === 'undo') undo();
     else if (a === 'redo') redo();
@@ -754,6 +780,7 @@
     else if (a === 'dup') duplicate();
     else if (a === 'delete') remove();
     else if (a === 'save') save();
+    else if (a === 'export') exportHTML();
   };
   bar.addEventListener('click', onTool);
   side.addEventListener('click', onTool);
@@ -773,6 +800,104 @@
     return '<!doctype html>\n' + doc.outerHTML;
   };
   const fileName = decodeURIComponent(location.pathname.split('/').pop()) || 'deck.html';
+
+  // ---------- single-file copy for presenting without the editor ----------
+  const assetDataURL = blob => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  const fetchAsset = async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
+    return response;
+  };
+  const embeddedURL = async (ref, base, assets) => {
+    if (ref.startsWith('#') || ref.startsWith('data:')) return ref;
+    const url = new URL(ref, base).href;
+    if (!assets.has(url)) assets.set(url, (async () => {
+      const response = await fetchAsset(url);
+      const blob = new URL(url).pathname.endsWith('.css')
+        ? new Blob([await inlineCSS(await response.text(), url, assets)], { type: 'text/css' })
+        : await response.blob();
+      return assetDataURL(blob);
+    })());
+    return assets.get(url);
+  };
+  const inlineCSS = async (css, base, assets) => {
+    const pattern = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+    const urls = await Promise.all([...css.matchAll(pattern)].map(async match =>
+      `url("${await embeddedURL(match[2].trim(), base, assets)}")`));
+    let index = 0;
+    return css.replace(pattern, () => urls[index++]);
+  };
+  const inlineStyles = async (doc, assets) => {
+    for (const style of doc.querySelectorAll('style')) {
+      style.textContent = await inlineCSS(style.textContent, document.baseURI, assets);
+    }
+    for (const node of doc.querySelectorAll('[style]')) {
+      node.setAttribute('style', await inlineCSS(node.getAttribute('style'), document.baseURI, assets));
+    }
+    for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
+      const url = new URL(link.getAttribute('href'), document.baseURI).href;
+      const style = doc.createElement('style');
+      style.textContent = await inlineCSS(await (await fetchAsset(url)).text(), url, assets);
+      link.replaceWith(style);
+    }
+  };
+  const inlineScripts = async doc => {
+    for (const script of doc.querySelectorAll('script[src]')) {
+      const url = new URL(script.getAttribute('src'), document.baseURI);
+      if (url.pathname.endsWith('/kit.js')) { script.remove(); continue; }
+      script.textContent = (await (await fetchAsset(url)).text()).replace(/<\/script/gi, '<\\/script');
+      script.removeAttribute('src');
+      script.removeAttribute('defer');
+    }
+  };
+  const presentationKeys = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !['f', 'p'].includes(e.key.toLowerCase())) return;
+    e.preventDefault();
+    const request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    request.catch(err => console.warn('Full screen unavailable:', err.message));
+  };
+  const portableHTML = async () => {
+    const doc = new DOMParser().parseFromString(serialize(), 'text/html');
+    const assets = new Map();
+    await inlineStyles(doc, assets);
+    await inlineScripts(doc);
+    for (const image of doc.querySelectorAll('img[src]')) {
+      image.setAttribute('src', await embeddedURL(image.getAttribute('src'), document.baseURI, assets));
+    }
+    const fullscreen = doc.createElement('script');
+    fullscreen.textContent = `document.addEventListener('keydown', ${presentationKeys});`;
+    doc.body.append(fullscreen);
+    doc.querySelector('#cur').textContent = '01';
+    doc.querySelector('#tot').textContent = String(doc.querySelectorAll('.stage > .slide').length).padStart(2, '0');
+    return '<!doctype html>\n' + doc.documentElement.outerHTML;
+  };
+  async function exportHTML() {
+    const buttons = [...document.querySelectorAll('[data-act="export"]')];
+    buttons.forEach(b => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+    const label = side.querySelector('[data-act="export"] span');
+    label.textContent = 'Exporting…';
+    stopTyping();
+    toast('Preparing HTML…');
+    try {
+      const html = await portableHTML();
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const link = Object.assign(document.createElement('a'), { href: url, download: fileName.replace(/\.html$/i, '') + '-presentation.html' });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast('HTML exported. Send the downloaded file.');
+    } catch (err) {
+      console.error('HTML export failed:', err);
+      toast('Export failed. Open with start.bat and try again.');
+    } finally {
+      buttons.forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); });
+      label.textContent = 'Export HTML';
+    }
+  }
 
   // the linked file is remembered per deck (IndexedDB can store file handles; localStorage cannot)
   const handles = (mode, fn) => new Promise((resolve, reject) => {
@@ -869,5 +994,5 @@
   }
 
   addEventListener('pointermove', wake);
-  setMode('present');
+  setMode(document.fullscreenElement ? 'present' : 'edit');
 })();

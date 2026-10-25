@@ -208,3 +208,5 @@
 .kit-status[data-state="paused"] svg, .kit-status[data-state="local"] svg { color: #e0b45f; }
 .kit-status[data-state="error"] svg { color: #ff8a80; }
 @keyframes kitSpin { to { transform: rotate(360deg); } }
+
+.kit-bar button:disabled { opacity: .5; cursor: wait; }

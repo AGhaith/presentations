@@ -49,6 +49,8 @@
     transform-origin: 0 0;
     transform: translate(var(--stage-x, 0px), var(--stage-y, 0px)) scale(var(--stage-k, 1));
     overflow: hidden;
+    /* Mask the aurora outside the canvas without changing its motion or slide layout. */
+    box-shadow: 0 0 0 2px var(--panel-line), 0 0 0 calc(100vmax / var(--stage-k, 1)) #000;
   }
   .slide {
     position: absolute; inset: 0;

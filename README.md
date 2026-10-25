@@ -12,6 +12,14 @@ Opens http://127.0.0.1:8765/ (the deck menu). On Windows, `start.bat` does the s
 
 Opening the HTML files directly (`file://`) also works for presenting, but the editor can then only save through the browser's file picker or a download.
 
+## Share a presentation
+
+Open a deck through `python3 serve.py`, then click **Export HTML** in the floating toolbar or the edit sidebar. Send the downloaded `*-presentation.html` file; the recipient opens it directly in a browser, without a server or internet connection.
+
+Export includes the current slides (including edits), embedded styles, fonts, images and slide scripts. The editor and autosave script is removed. Arrow keys, Home/End and animations still work; **F** or **P** toggles full screen. Export does not replace the editable source file.
+
+Keep the local server running until the download finishes. If export fails, open the deck through `start.bat` and try again. A shareable web link requires hosting the exported file separately.
+
 ## Files
 
 ```
@@ -77,7 +85,9 @@ Every slide is authored at a fixed **1920x1080** size inside `<div class="stage"
 
 ### kit.js (the editor)
 
-Keys: **E** edit/present, **P** present full screen, **O** all-slides overview, **F** full screen, **M** back to the menu, **A** replay the slide's animations (edit), **T** add a text box (edit), **Ctrl+D** duplicate, **Delete** remove, **Ctrl+Z / Ctrl+Shift+Z** undo/redo, **Ctrl+S** save.
+Decks open in edit mode. Presentation mode is active only in full screen; leaving full screen returns to edit mode.
+
+Keys: **E** edit (leaves full screen), **P** present full screen, **O** all-slides overview, **F** full screen, **M** back to the menu, **A** replay the slide's animations (edit), **T** add a text box (edit), **Ctrl+D** duplicate, **Delete** remove, **Ctrl+Z / Ctrl+Shift+Z** undo/redo, **Ctrl+S** save.
 
 In edit mode you can select (click, Shift-click, box-drag), move with snapping guides (hold Ctrl for free move), scale from the corners, set width from the sides, and double-click to edit text. Only elements matching the `SEL` list at the top of `kit.js` are editable; they get `data-kit` at runtime. In the overview and in the bottom slide strip, you drag to reorder, and Ctrl+D or Delete duplicates or deletes a slide.
 
