@@ -58,8 +58,20 @@ Repo and identity
 
 ## Open items
 
-- `github-databases.html`: the "Everyday workflow" slide (`aria-label="Slide 3: ..."`) sits 10th, after Pull requests. It was probably moved in the editor. Ask the owner for the intended order, then renumber the labels.
-- `github-databases.html`, slide 6 (Stay in sync): "git rebase main" wraps onto two lines in the table's first column. A deck-local `.sync td:first-child { white-space: nowrap; }` would likely fix it.
+- User update (2026-10-29): challenge slide states the member criteria as the task question and requires one row containing the count 67. Removed solution hints and record-list instructions. Pairs show and explain their query; the first verified correct query wins, followed by PR submission.
+
+- User correction (2026-10-29): the database kit must contain only one table, public.users. Keep only schema/seed SQL plus brief instructions. Pair access, private practice schemas, follow-along SQL, separate task files, password templates and instructor scripts were removed. Pairs are an activity format, not database accounts. Deck references to private practice tables were removed; shared-data demos use rollback.
+
+- Added 2026-10-28: first deck now has 29 slides, including WHERE/AND/OR before the paired 67-row challenge and an animated NUSU thank-you closer. PostgreSQL assets in workshop/postgresql target a hosted, dedicated database. Shared challenge data is read-only; each pair has private CRUD tables. Exact 67-record answer and validator stay instructor-only. Hosted import is still a user setup step.
+
+- Workshop flow (2026-10-28): teach Git/GitHub through a live follow-along, with no early PR assignment. Slide 15 is a catch-up checkpoint, then a break. Database examples are also instructor-led; the only independent task is the final SQL submission through a PR.
+
+- Command preference (2026-10-28): keep Git examples straightforward, with plain init/log/stash, separate branch creation and checkout, and explicit push/pull destinations. Avoid extra flag variants. Stash and rebase remain requested topics.
+
+- Added 2026-10-28: a Technical Committee / Session 00 opener precedes the topic title, recreated as editable HTML text and the existing inline NUSU SVG. It uses the deck’s aurora, staggered entrances and a gentle mark drift that stops in edit mode.
+
+- Resolved 2026-10-28: the first deck is now 26 slides, teaching local Git before GitHub. Merge precedes conflicts; stash and rebase remain. Guided PR practice precedes the break; database practice ends with SQL submissions through PRs. Labels and menu counts match the new order.
+- Resolved 2026-10-28: sync commands no longer wrap; rebase has its own comparison slide. SQL/NoSQL, .gitignore, file-storage limitations and configured CI explanations were corrected. Query rows keep readable contrast throughout animation.
 - A period right after an inline `code` chip looks detached. That is the chip padding in shared `nusu.css`; fixing it there affects all decks.
 - The other three decks still use the shared entrance (rise plus blur) and the shared slide transition, not the newer choreography from github-databases.
 - Ideas from the "start again" review that were not built: one automated check script that loads every deck at a few sizes and fails on overflow, wide code, missing fonts or console errors (the README has a manual console version); and reveal.js as a possible presenting base (rejected for now, because a custom editor on top of it is harder).

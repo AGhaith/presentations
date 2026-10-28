@@ -4,8 +4,8 @@ window.DECKS = [
     file: 'decks/github-databases.html',
     title: 'GitHub & Databases',
     session: 'Week 1 · Session 1',
-    about: 'Git vs GitHub, core Git commands, conflicts, forks and pull requests, SQL queries, relations, SQL vs NoSQL, and how they work together.',
-    slides: 18,
+    about: 'Local Git, branches, stash, merge and rebase; GitHub with live follow-along checkpoints; SQL and relations, followed by a paired 67-row challenge submitted through a pull request.',
+    slides: 29,
     date: '2026-10-22',
   },
   {

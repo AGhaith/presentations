@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="deck-version" content="9">
+<meta name="deck-version" content="27">
 <title>GitHub &amp; Databases</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="nusu.css">
@@ -11,7 +11,14 @@
 <style>
   .rules h3.mono { font: 500 1.2em/1.2 var(--mono); }
   .is-active .sync tr:not(.hit) td { animation: none; }
-  .sync td:first-child { color: var(--git); }
+  .sync td:first-child { color: var(--git); white-space: nowrap; }
+  .session-note { margin-top: 30px; max-width: none; padding-top: 20px; border-top: 1px solid var(--line); }
+  .session-note strong { color: var(--fg); }
+  .steps code { white-space: nowrap; }
+  .verb.post { background: var(--db); }
+  /* Keep query results readable while matching rows retain their highlight. */
+  .is-active tr:not(.hit) td { animation: none; }
+  .defn .big { font-size: 52px; }
   .sync code { white-space: nowrap; }
   .is-active .calm tr:not(.hit) td { animation: none; }
   .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 32px; }
@@ -39,14 +46,44 @@
   /* panels unfold top to bottom */
   .is-active :where(.term, .table-wrap, .stack, .defn)[data-a] { animation-name: unfold; animation-duration: .9s; }
   @keyframes unfold { from { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(8px); opacity: .4; } to { clip-path: inset(0 round 12px); } }
+
+  /* Committee opener: live type and the existing NUSU vector mark. */
+  .committee-cover .wrap { position: relative; height: 840px; }
+  .committee-cover .committee-lockup { position: absolute; left: 0; top: 0; margin: 0; gap: 22px; font-size: 26px; line-height: 1.3; letter-spacing: .035em; }
+  .committee-cover .committee-lockup svg { width: 76px; }
+  .committee-lockup small { display: block; margin-top: 9px; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: .045em; }
+  .committee-cover .committee-kicker { position: absolute; left: 0; top: 230px; color: var(--git); font-size: 28px; font-weight: 600; letter-spacing: .035em; }
+  .committee-kicker::after { content: ""; display: block; width: 110px; height: 3px; margin-top: 26px; background: var(--git); transform-origin: left; }
+  .committee-cover h1 { position: absolute; left: 0; top: 335px; width: 1000px; font-size: 156px; line-height: 1.04; text-wrap: initial; }
+  .committee-cover .committee-tagline { position: absolute; left: 0; top: 710px; font-size: 38px; color: var(--muted); }
+  .committee-cover .committee-mark { position: absolute; right: 0; top: 140px; width: 500px; margin: 0; display: block; }
+  .committee-cover .committee-mark svg { display: block; width: 100%; height: auto; }
+  .committee-cover.is-active .committee-mark[data-a] { animation-name: committee-reveal; animation-duration: 1.4s; }
+  .committee-cover.is-active .committee-mark svg { animation: committee-drift 7s var(--ease-io) 1.6s infinite alternate; }
+  .committee-cover.is-active .committee-kicker::after { animation: committee-rule 1s var(--ease) .5s backwards; }
+  @keyframes committee-reveal { from { opacity: 0; clip-path: inset(100% 0 0); transform: translateY(28px); } to { clip-path: inset(0); } }
+  @keyframes committee-drift { to { transform: translateY(-10px); } }
+  @keyframes committee-rule { from { transform: scaleX(0); } }
+  .kit-edit .committee-cover .committee-mark svg { animation: none !important; }
+  .challenge-number { font: 400 280px/.95 var(--display); color: var(--git); margin-bottom: 24px; }
+  .challenge-detail { margin-top: 26px; font-size: 32px; }
 </style>
 </head>
 <body>
 <div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="stage">
 
-<!-- 1. Title -->
-<section class="slide" aria-label="Slide 1: Title">
+<section class="slide committee-cover" aria-label="Slide 1: Technical Committee">
+  <div class="wrap">
+    <div class="logo-lockup committee-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS’ POWERS UP</small></span></div>
+    <p class="committee-kicker" data-a="" style="--i:1">TECHNICAL COMMITTEE · SESSION 01</p>
+    <h1 data-a="" style="--i:2">Technical<br>Committee</h1>
+    <p class="committee-tagline" data-a="" style="--i:4">Getting your hands dirty isn't easy</p>
+    <div class="logo-lockup committee-mark" data-a="" style="--i:3"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 2: Title">
   <div class="wrap">
     <div class="logo-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION</span></div>
     <svg class="graph title-graph" viewBox="0 0 760 130">
@@ -61,62 +98,42 @@
       <circle class="packet" r="5" fill="#fff"><animateMotion dur="4s" begin="1.8s" repeatCount="indefinite" path="M10 95 H750"></animateMotion></circle><circle class="packet" r="5" fill="var(--git)"><animateMotion dur="3s" begin="2.4s" repeatCount="indefinite" path="M190 95 C240 95 240 30 290 30 H470 C520 30 520 95 570 95"></animateMotion></circle>
       <circle cx="680" cy="95" r="9" fill="var(--git)" style="--d:1.8s"></circle>
     </svg>
-    <h1 data-a="" style="--i:2"><span class="git">GitHub</span> &amp;<br><span class="db">Databases</span></h1>
-    <p class="title-sub lead" data-a="" style="--i:4">Where your code lives, and where your data lives.</p>
+    <h1 data-a="" style="--i:2"><span class="git">Git, GitHub &amp;</span><br><span class="db">Databases</span></h1>
+    <p class="title-sub lead" data-a="" style="--i:4">Local commits. Team contributions. Shared data.</p>
     <p class="hint" data-a="" style="--i: 6; visibility: hidden;"><kbd>→</kbd> next <kbd>←</kbd> back</p>
   </div>
 </section>
 
-<!-- 2. Git vs GitHub -->
-<section class="slide" aria-label="Slide 2: Git vs GitHub">
+<section class="slide" aria-label="Slide 3: Git on your computer">
   <div class="wrap">
-    <h2 data-a="">Git is the tool.<br><span class="git">GitHub is the place.</span></h2>
-    <div class="cols">
-      <div class="defn" data-a="" style="--i:2">
-        <div class="big">Git</div>
-        <p>A program on your computer that remembers every version of your project. Each saved snapshot is a <strong>commit</strong>, and you can go back to any of them.</p>
-        <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre class="type"><span style="--i:0"><span class="p">$</span> git init</span><span style="--i:1"><span class="p">$</span> git add .</span><span style="--i:2"><span class="p">$</span> git commit -m <span class="s">"first version"</span></span><span style="--i:3"><span class="c">[main 3f2a1c9] first version</span></span><span style="--i:4"><span class="p">$</span> <i class="cursor"></i></span></pre>
-        </div>
-      </div>
-      <div class="defn" data-a="" style="--i:4">
-        <div class="big git">GitHub</div>
-        <p>A website that stores your Git projects online, called <strong>repositories</strong>. Your team can see the code, suggest changes, and work on it together from anywhere.</p>
-        <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre class="type"><span style="--i:4"><span class="p">$</span> git remote add origin github.com/you/my-app</span><span style="--i:5"><span class="p">$</span> git push -u origin main</span><span style="--i:6"><span class="c">To github.com/you/my-app</span></span><span style="--i:7"><span class="c"> * [new branch]  main -&gt; main</span></span><span style="--i:8"><span class="p">$</span> <i class="cursor"></i></span></pre>
-        </div>
-      </div>
-    </div>
+    <h2 data-a="">First: <span class="git">Git on your computer</span></h2>
+<div class="cols"><div class="defn" data-a="" style="--i:2"><div class="big git">Version control</div><p>Git records the snapshots you choose to commit. A repository holds your project history, so you can compare changes and recover earlier work.</p></div><div class="term" data-a="" style="--i:4"><div class="term-bar"><i></i><i></i><i></i><span>~/committee-notes</span></div><pre><span class="p">$</span> git log
+<span class="s">commit c28ab91d6a58c7b32e16e4a0c5039b721a85df02</span>
+<span class="c">Author: Sara &lt;sara@example.com&gt;</span>
+<span class="c">Date: Thu Oct 29 10:00:00 2026 +0200</span>
+
+    Add workshop agenda</pre></div></div><div class="terms"><div data-a="" style="--i:5"><b>repository</b><p>Your project and its Git history.</p></div><div data-a="" style="--i:6"><b>commit</b><p>A saved snapshot with a message.</p></div><div data-a="" style="--i:7"><b>local</b><p>Commit and branch without internet.</p></div></div>
   </div>
 </section>
 
-<!-- 3. The everyday workflow -->
-
-
-<!-- 4. Start a repository -->
-<section class="slide" aria-label="Slide 4: Start a repository">
+<section class="slide" aria-label="Slide 4: Start a local repository">
   <div class="wrap">
-    <h2 data-a="">Step 1: <span class="git">get a repository</span></h2>
-    <div class="cols">
-      <div class="rules">
-        <div data-a="" style="--i:2"><h3 class="git mono">git init</h3><p>Turn the folder you are in into a repository.</p></div>
-        <div data-a="" style="--i:3"><h3 class="git mono">git clone &lt;url&gt;</h3><p>Download a repository that already exists on GitHub.</p></div>
-        <div data-a="" style="--i:4"><h3 class="git mono">.gitignore</h3><p>A file that lists what Git must never track: secrets, build output, installed packages.</p></div>
-      </div>
-      <div class="term" data-a="" style="--i:3">
-        <div class="term-bar"><i></i><i></i><i></i><span>~/projects</span></div>
-<pre class="type"><span style="--i:0"><span class="p">$</span> git init my-app</span><span style="--i:1"><span class="c">Initialized empty Git repository</span></span><span style="--i:2"><span class="p">$</span> git clone github.com/nusu/website</span><span style="--i:3"><span class="c">Cloning into 'website'... done.</span></span><span style="--i:4"><span class="p">$</span> cat .gitignore</span><span style="--i:5"><span class="s">.env</span></span><span style="--i:6"><span class="s">node_modules/</span></span><span style="--i:7"><span class="s">bin/</span>  <span class="s">obj/</span></span><span style="--i:8"><span class="p">$</span> <i class="cursor"></i></span></pre>
-      </div>
-    </div>
+    <h2 data-a="">A <span class="git">local repository</span></h2>
+<div class="cols"><div class="rules"><div data-a="" style="--i:3"><h3 class="git">git init</h3><p>Start tracking a project from inside its folder. Our examples use main as the default branch.</p></div><div data-a="" style="--i:4"><h3 class="git">.gitignore</h3><p>List untracked files Git should ignore, such as secrets and generated output.</p></div><div data-a="" style="--i:5"><h3 class="git">Already tracked?</h3><p>Adding a filename to .gitignore does not untrack it or erase its history.</p></div></div><div class="term" data-a="" style="--i:3"><div class="term-bar"><i></i><i></i><i></i><span>~/projects</span></div><pre><span class="p">$</span> mkdir committee-notes
+<span class="p">$</span> cd committee-notes
+<span class="p">$</span> git init
+<span class="c"># Create README.md and .gitignore</span>
+<span class="c"># Example .gitignore contents:</span>
+<span class="s">.env
+bin/
+obj/</span></pre></div></div>
+    <p class="session-note" data-a="" style="--i:7">Follow along: create the project folder, initialize Git and add README.md and .gitignore with the instructor.</p>
   </div>
 </section>
 
-<!-- 5. Save your changes -->
 <section class="slide" aria-label="Slide 5: Save your changes">
   <div class="wrap">
-    <h2 data-a="">Step 2: <span class="git">save your changes</span></h2>
+    <h2 data-a=""><span class="git">Save your changes</span></h2>
     <svg class="graph flow-graph" viewBox="0 0 1000 150">
       <path pathLength="1" stroke="var(--blue)" d="M120 70 H500" style="--d:.3s"></path>
       <path pathLength="1" stroke="var(--git)" d="M500 70 H880" style="--d:.9s"></path>
@@ -134,177 +151,110 @@
     </svg>
     <div class="steps" style="grid-template-columns:repeat(5,1fr);gap:20px 28px">
       <div data-a="" style="--i:6"><b>status</b><p>Which files changed, which are staged, which are new.</p></div>
-      <div data-a="" style="--i:7"><b>diff</b><p>The exact lines you changed, before you save them.</p></div>
-      <div data-a="" style="--i:8"><b>add</b><p>Pick what goes into the next commit. <code>add .</code> takes all.</p></div>
+      <div data-a="" style="--i:7"><b>diff</b><p>See the lines changed since you last staged the file.</p></div>
+      <div data-a="" style="--i:8"><b>add</b><p>Pick what goes into the next commit. <code>add .</code> stages changes under this folder.</p></div>
       <div data-a="" style="--i:9"><b>commit</b><p>Save the staged files as one snapshot with a message.</p></div>
-      <div data-a="" style="--i:10"><b>log</b><p>List past commits. Add <code style="white-space:nowrap">--oneline</code> for a short list.</p></div>
+      <div data-a="" style="--i:10"><b>log</b><p>Read the history of your commits and their messages.</p></div>
     </div>
+    <p class="session-note" data-a="" style="--i:7">Follow along: edit README.md, check status and diff, then stage it and make your first commit.</p>
   </div>
 </section>
 
-<!-- 6. Branch and stash -->
 <section class="slide" aria-label="Slide 6: Branch and stash">
   <div class="wrap">
-    <h2 data-a="">Step 3: <span class="git">work on the side</span></h2>
+    <h2 data-a=""><span class="git">Branches &amp; stash</span></h2>
     <div class="vs">
       <div>
         <h3 class="git">Branch</h3>
         <p>A separate line of work. Try ideas without touching <code>main</code>.</p>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre><span class="p">$</span> git branch            <span class="c"># list</span>
-<span class="p">$</span> git branch login       <span class="c"># create</span>
-<span class="p">$</span> git switch login       <span class="c"># move</span>
-<span class="p">$</span> git switch -c fix-nav  <span class="c"># both</span></pre>
+<pre><span class="p">$</span> git branch          <span class="c"># list branches</span>
+<span class="p">$</span> git branch agenda   <span class="c"># create a branch</span>
+<span class="p">$</span> git checkout agenda <span class="c"># work on it</span>
+<span class="p">$</span> git checkout main   <span class="c"># go back to main</span></pre>
         </div>
-        <p class="eg">Older guides use <b>git checkout</b> for the same job.</p>
+        <p class="eg">Create a branch, then check it out before editing.</p>
       </div>
       <div class="vs-mid"></div>
       <div>
         <h3 class="db">Stash</h3>
-        <p>Not ready to commit, but need to switch? Put the changes on a shelf.</p>
+        <p>Temporarily shelve unfinished changes to tracked files. New, untracked files stay in your folder.</p>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre><span class="p">$</span> git stash         <span class="c"># shelve</span>
-<span class="p">$</span> git switch main   <span class="c"># urgent fix</span>
-<span class="p">$</span> git switch login
+<pre><span class="p">$</span> git checkout agenda
+<span class="c"># Edit README.md without committing</span>
+<span class="p">$</span> git stash         <span class="c"># shelve</span>
+<span class="p">$</span> git checkout main   <span class="c"># urgent fix</span>
+<span class="p">$</span> git checkout agenda
 <span class="p">$</span> git stash pop     <span class="c"># bring back</span></pre>
         </div>
-        <p class="eg"><b>git stash list</b> shows everything on the shelf.</p>
+        <p class="eg"><b>git stash pop</b> reapplies the latest stash. Conflicts are possible.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 7. Sync with GitHub -->
-<section class="slide" aria-label="Slide 7: Sync with GitHub">
+<section class="slide" aria-label="Slide 7: Merge local branches">
   <div class="wrap">
-    <h2 data-a="">Step 4: <span class="git">stay in sync</span></h2>
-    <div class="table-wrap wrap-cells sync" data-a="" style="--i:2">
-      <table>
-        <thead><tr><th>command</th><th>what it does</th><th>changes your files?</th></tr></thead>
-        <tbody>
-          <tr style="--i:0"><td class="git">git fetch</td><td>Downloads new commits from GitHub. Only looks, touches nothing.</td><td>No</td></tr>
-          <tr style="--i:1"><td class="git">git pull</td><td>Fetch, then merge those commits into your branch.</td><td>Yes</td></tr>
-          <tr style="--i:2"><td class="git">git rebase main</td><td>Replays your commits on top of the latest <code>main</code>, so history is one straight line.</td><td>Yes, rewrites your commits</td></tr>
-          <tr style="--i:3"><td class="git">git push</td><td>Uploads your commits to GitHub.</td><td>No, changes GitHub</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="terms">
-      <div data-a="" style="--i:6"><b>fetch first</b><p>See what changed before you mix it into your work.</p></div>
-      <div data-a="" style="--i:7"><b>pull --rebase</b><p>Pull, but rebase instead of adding a merge commit.</p></div>
-      <div data-a="" style="--i:8"><b style="color:var(--red)">careful</b><p>Never rebase commits other people already pulled.</p></div>
-    </div>
+    <h2 data-a="">Bring a branch <span class="git">back together</span></h2>
+<div class="cols"><div class="term" data-a="" style="--i:2"><div class="term-bar"><i></i><i></i><i></i><span>~/committee-notes</span></div><pre><span class="p">$</span> git checkout agenda
+<span class="c"># Edit README.md</span>
+<span class="p">$</span> git add README.md
+<span class="p">$</span> git commit -m <span class="s">"Add agenda"</span>
+<span class="p">$</span> git checkout main
+<span class="p">$</span> git merge agenda</pre></div><div class="rules"><div data-a="" style="--i:3"><h3 class="git">Branch</h3><p>Work on a separate line of history. Commits belong to the branch you are on.</p></div><div data-a="" style="--i:4"><h3 class="git">Merge</h3><p>Integrate another branch into your current branch. Here, main receives agenda.</p></div><div data-a="" style="--i:5"><h3 class="git">The result</h3><p>Git may fast-forward the branch or create a merge commit when histories diverge.</p></div></div></div><p class="session-note" data-a="" style="--i:7">Follow along: commit your agenda changes, return to main and merge agenda. Your README should include the change.</p>
   </div>
 </section>
 
-<!-- 8. Merge conflicts -->
 <section class="slide" aria-label="Slide 8: Merge conflicts">
   <div class="wrap">
     <h2 data-a="">Conflicts: <span class="git">when Git asks you</span></h2>
     <div class="cols">
       <div class="stack" data-a="" style="--i:2">
         <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>src/home.js</span></div>
+          <div class="term-bar"><i></i><i></i><i></i><span>README.md</span></div>
 <pre><span class="k">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
-<span class="s">const title = "Welcome";</span>
+<span class="s">Workshop: Thursday</span>
 <span class="k">=======</span>
-<span class="n">const title = "Hello there";</span>
-<span class="k">&gt;&gt;&gt;&gt;&gt;&gt;&gt; login</span></pre>
+<span class="n">Workshop: Friday</span>
+<span class="k">&gt;&gt;&gt;&gt;&gt;&gt;&gt; agenda</span></pre>
         </div>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre class="type"><span style="--i:0"><span class="p">$</span> git status</span><span style="--i:1"><span class="c">both modified: src/home.js</span></span><span style="--i:2"><span class="p">$</span> git add src/home.js</span><span style="--i:3"><span class="p">$</span> git commit</span></pre>
+<pre class="type"><span style="--i:0"><span class="p">$</span> git status</span><span style="--i:1"><span class="c">both modified: README.md</span></span><span style="--i:2"><span class="p">$</span> git add README.md</span><span style="--i:3"><span class="p">$</span> git commit</span></pre>
         </div>
       </div>
       <div class="rules">
-        <div data-a="" style="--i:3"><h3>What is a conflict?</h3><p>Two branches changed the <strong>same lines</strong>. Git cannot guess which one is right, so it stops and marks both.</p></div>
+        <div data-a="" style="--i:3"><h3>What is a conflict?</h3><p>A common cause: two branches changed the <strong>same lines</strong>. Git cannot guess which one is right, so it stops and marks both.</p></div>
         <div data-a="" style="--i:4"><h3 class="git">1. Find it</h3><p><code>git status</code> lists the files marked <em>both modified</em>.</p></div>
         <div data-a="" style="--i:5"><h3 class="git">2. Choose</h3><p>Keep <span class="s">yours</span>, <span class="n">theirs</span>, or mix both. Delete the <code>&lt;&lt;&lt;</code> <code>===</code> <code>&gt;&gt;&gt;</code> lines.</p></div>
-        <div data-a="" style="--i:6"><h3 class="git">3. Finish</h3><p><code>git add</code> the file, then <code>git commit</code> (or <code>git rebase --continue</code>).</p></div>
+        <div data-a="" style="--i:6"><h3 class="git">3. Finish</h3><p><code>git add</code> the file, then <code>git commit</code>.</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 9. Contribute on GitHub -->
-<section class="slide" aria-label="Slide 9: Contribute on GitHub">
+<section class="slide" aria-label="Slide 9: Rebase local work">
   <div class="wrap">
-    <h2 data-a="">On GitHub: <span class="git">fork, push, propose</span></h2>
-    <svg class="graph flow-graph" viewBox="0 0 1000 220">
-      <path pathLength="1" stroke="var(--git)" d="M90 80 H330" style="--d:.2s"></path>
-      <path pathLength="1" stroke="var(--blue)" d="M330 80 V150 C330 170 340 180 360 180 H560 C620 180 640 80 700 80 H780" style="--d:.8s"></path>
-      <path pathLength="1" stroke="var(--db)" d="M780 80 C720 0 150 0 90 80" style="--d:2s"></path>
-      <circle cx="90" cy="80" r="12" fill="var(--git)" style="--d:.1s"></circle>
-      <text x="90" y="118" text-anchor="middle" style="--d:.2s">original repo</text>
-      <text x="210" y="70" text-anchor="middle" style="--d:.4s">fork</text>
-      <circle cx="330" cy="80" r="10" fill="var(--git)" style="--d:.5s"></circle>
-      <text x="370" y="118" text-anchor="start" style="--d:.6s">your fork</text>
-      <text x="314" y="155" text-anchor="end" style="--d:.9s">clone</text>
-      <circle cx="330" cy="150" r="9" fill="var(--blue)" style="--d:.9s"></circle>
-      <circle cx="440" cy="180" r="9" fill="var(--blue)" style="--d:1.2s"></circle>
-      <circle cx="540" cy="180" r="9" fill="var(--blue)" style="--d:1.4s"></circle>
-      <text x="490" y="212" text-anchor="middle" style="--d:1.4s">commit on your computer</text>
-      <text x="700" y="118" text-anchor="middle" style="--d:1.7s">push</text>
-      <circle class="ring" cx="780" cy="80" r="13"></circle><circle cx="780" cy="80" r="13" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:1.8s"></circle>
-      <text x="435" y="12" text-anchor="middle" style="--d:2.4s">pull request</text>
-      <circle class="packet" r="5" fill="var(--db)"><animateMotion dur="3.4s" begin="2.6s" repeatCount="indefinite" path="M780 80 C720 0 150 0 90 80"></animateMotion></circle>
-    </svg>
-    <div class="steps">
-      <div data-a="" style="--i:6"><b>fork</b><p>Your own copy of someone else's repo, on GitHub.</p></div>
-      <div data-a="" style="--i:7"><b>clone</b><p>Download your fork to your computer to work on it.</p></div>
-      <div data-a="" style="--i:8"><b>push</b><p>Send your commits up to your fork.</p></div>
-      <div data-a="" style="--i:9"><b>pull request</b><p>Ask the original repo to take your changes.</p></div>
-      <div data-a="" style="--i:10"><b>issues</b><p>Report a bug or plan a feature. A PR can close it.</p></div>
-      <div data-a="" style="--i:11"><b>pull</b><p>Bring the latest changes back down, so your fork stays current.</p></div>
-    </div>
+    <h2 data-a="">Merge &amp; <span class="git">rebase</span></h2>
+<div class="cols"><div class="defn" data-a="" style="--i:2"><div class="big">Merge</div><p>Integrates histories while preserving existing commits. Diverged branches can produce a merge commit.</p><div class="term" data-a="" style="--i:3"><div class="term-bar"><i></i><i></i><i></i><span>from your agenda branch</span></div><pre><span class="p">$</span> git merge main</pre></div></div><div class="defn" data-a="" style="--i:4"><div class="big git">Rebase</div><p>Replays your branch’s commits on top of local main. Replayed commits get new IDs.</p><div class="term" data-a="" style="--i:5"><div class="term-bar"><i></i><i></i><i></i><span>from your agenda branch</span></div><pre><span class="p">$</span> git rebase main
+<span class="c"># If a conflict stops the rebase:</span>
+<span class="c"># resolve it, then git add the file</span>
+<span class="p">$</span> git rebase --continue</pre></div></div></div><p class="session-note" data-a="" style="--i:7"><strong>Use on your own unpublished work.</strong> Avoid rewriting commits others use. Local main must be updated separately.</p>
   </div>
 </section>
 
-<!-- 10. Pull requests -->
-<section class="slide" aria-label="Slide 10: Pull requests">
+<section class="slide" aria-label="Slide 10: GitHub and remote repositories">
   <div class="wrap">
-    <h2 data-a="">Pull requests: <span class="git">teamwork in one page</span></h2>
-    <div class="cols">
-      <div class="pr" data-a="" style="--i:2">
-        <div class="pr-head">
-          <span class="pill">
-            <i class="live"></i><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm0 2.122a2.25 2.25 0 1 0-1.5 0v5.256a2.25 2.25 0 1 0 1.5 0V5.372ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM11 2.5h-1V4h1a1 1 0 0 1 1 1v5.628a2.25 2.25 0 1 0 1.5 0V5A2.5 2.5 0 0 0 11 2.5Zm1 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"></path></svg>
-            Open
-          </span>
-          <span class="pr-title">Add sign-up page</span>
-          <span class="mono" style="color:var(--muted)">#42</span>
-        </div>
-        <ul>
-          <li style="--i:0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M3 12h5M16 12h5"></path></svg>
-            <span><strong>sara</strong> pushed 3 commits to <code>feature/signup</code></span>
-          </li>
-          <li style="--i:1">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--db)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span><strong>omar</strong> commented: "Check the email format on line 18."</span>
-          </li>
-          <li style="--i:2">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--git)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
-            <span><strong>All checks passed:</strong> tests ran on GitHub Actions</span>
-          </li>
-          <li style="--i:3">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--git)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-            <span><strong>omar</strong> approved these changes</span>
-          </li>
-        </ul>
-      </div>
-      <div class="why">
-        <div data-a="" style="--i:4"><h3>Review</h3><p>Teammates read the changes line by line and leave comments before anything reaches <code>main</code>.</p></div>
-        <div data-a="" style="--i:5"><h3>Automatic checks</h3><p>GitHub Actions runs your tests on every push, so broken code gets caught early.</p></div>
-        <div data-a="" style="--i:6"><h3>History</h3><p>Every decision stays written down. Months later you can see why a change was made.</p></div>
-      </div>
-    </div>
+    <h2 data-a="">Now: <span class="git">GitHub</span></h2>
+<div class="cols"><div class="defn" data-a="" style="--i:2"><div class="big">Git</div><p>Tracks committed snapshots locally. Your working folder, staging area, branches and history live on your computer.</p></div><div class="defn" data-a="" style="--i:4"><div class="big git">GitHub</div><p>Hosts remote Git repositories. Share commits, discuss work in issues, and review changes through pull requests.</p></div></div><p class="session-note" data-a="" style="--i:7">A commit stays local until you push it. A pull request proposes changes for review.</p>
   </div>
-</section><section class="slide" aria-label="Slide 3: The everyday workflow">
+</section>
+
+<section class="slide" aria-label="Slide 11: The everyday workflow">
   <div class="wrap">
-    <h2 data-a="">The everyday loop</h2>
+    <h2 data-a="">Our <span class="git">team workflow</span></h2>
     <svg class="graph flow-graph" viewBox="0 0 1000 170">
       <path pathLength="1" stroke="var(--git)" d="M20 120 H980" style="--d:.2s"></path>
       <path pathLength="1" stroke="var(--blue)" d="M200 120 C250 120 250 45 300 45 H640 C690 45 690 120 740 120" style="--d:.9s"></path>
@@ -324,7 +274,7 @@
     </svg>
     <div class="steps">
       <div data-a="" style="--i:6"><b>clone</b><p>Copy a repository from GitHub to your computer.</p></div>
-      <div data-a="" style="--i:7"><b>branch</b><p>Make a safe copy to work on, so <code>main</code> stays clean.</p></div>
+      <div data-a="" style="--i:7"><b>branch</b><p>Create a separate line of work inside the same repository.</p></div>
       <div data-a="" style="--i:8"><b>commit</b><p>Save a snapshot of your changes with a short message.</p></div>
       <div data-a="" style="--i:9"><b>push</b><p>Send your commits up to GitHub.</p></div>
       <div data-a="" style="--i:10"><b>pull request</b><p>Ask the team to review your branch.</p></div>
@@ -333,8 +283,108 @@
   </div>
 </section>
 
-<!-- 11. Before databases -->
-<section class="slide" aria-label="Slide 11: Before databases">
+<section class="slide" aria-label="Slide 12: Connect or clone a repository">
+  <div class="wrap">
+    <h2 data-a="">Two ways to <span class="git">get connected</span></h2>
+<div class="cols"><div class="defn" data-a="" style="--i:2"><div class="big">Existing local project</div><p>Create an empty repository on GitHub, then connect your local project. Use the URL GitHub gives you.</p><div class="term" data-a="" style="--i:3"><div class="term-bar"><i></i><i></i><i></i><span>from your local repository</span></div><pre><span class="p">$</span> git remote add origin &lt;repo-url&gt;
+<span class="p">$</span> git push origin main</pre></div></div><div class="defn" data-a="" style="--i:4"><div class="big git">Existing GitHub project</div><p>Clone the team repository. Git creates its folder and connects it to origin automatically.</p><div class="term" data-a="" style="--i:5"><div class="term-bar"><i></i><i></i><i></i><span>from your projects folder</span></div><pre><span class="p">$</span> git clone &lt;repo-url&gt;
+<span class="p">$</span> cd committee-sql</pre></div></div></div><p class="session-note" data-a="" style="--i:7">Follow along with the left example: create an empty GitHub repo, connect origin and push main. We’ll clone the team repo for the final task.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 13: Sync with GitHub">
+  <div class="wrap">
+    <h2 data-a=""><span class="git">Stay in sync</span></h2>
+    <div class="table-wrap wrap-cells sync" data-a="" style="--i:2">
+      <table>
+        <thead><tr><th>command</th><th>what it does</th><th>changes your files?</th></tr></thead>
+        <tbody>
+          <tr style="--i:0"><td class="git">git fetch</td><td>Downloads remote history and updates remote-tracking branches.</td><td>No working-file changes</td></tr>
+          <tr style="--i:1"><td class="git">git pull</td><td>Fetches, then integrates the tracked remote branch. Configuration selects merge or rebase.</td><td>Yes</td></tr>
+          <tr style="--i:3"><td class="git">git push</td><td>Uploads your commits to GitHub.</td><td>No, changes GitHub</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="terms">
+      <div data-a="" style="--i:6"><b>origin</b><p>The usual name for your remote repository.</p></div>
+      <div data-a="" style="--i:7"><b>follow along</b><p>Edit README.md on GitHub, then pull that change into local main.</p></div>
+      <div data-a="" style="--i:8"><b style="color:var(--red)">careful</b><p>Never rebase commits other people already pulled.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 14: Pull requests">
+  <div class="wrap">
+    <h2 data-a="">Pull requests: <span class="git">teamwork in one page</span></h2>
+    <div class="cols">
+      <div class="pr" data-a="" style="--i:2">
+        <div class="pr-head">
+          <span class="pill">
+            <i class="live"></i><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm0 2.122a2.25 2.25 0 1 0-1.5 0v5.256a2.25 2.25 0 1 0 1.5 0V5.372ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM11 2.5h-1V4h1a1 1 0 0 1 1 1v5.628a2.25 2.25 0 1 0 1.5 0V5A2.5 2.5 0 0 0 11 2.5Zm1 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Z"></path></svg>
+            Open
+          </span>
+          <span class="pr-title">Add workshop agenda</span>
+          <span class="mono" style="color:var(--muted)">#42</span>
+        </div>
+        <ul>
+          <li style="--i:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M3 12h5M16 12h5"></path></svg>
+            <span><strong>Jana</strong> pushed 3 commits to <code>agenda</code></span>
+          </li>
+          <li style="--i:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--db)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span><strong>omar</strong> commented: "Can we add the workshop time?"</span>
+          </li>
+          <li style="--i:2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--git)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
+            <span><strong>All checks passed:</strong> tests ran on GitHub Actions</span>
+          </li>
+          <li style="--i:3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--git)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            <span><strong>omar</strong> approved these changes</span>
+          </li>
+        </ul>
+      </div>
+      <div class="why">
+        <div data-a="" style="--i:4"><h3>Review</h3><p>Teammates read the changes line by line and leave comments before anything reaches <code>main</code>.</p></div>
+        <div data-a="" style="--i:5"><h3>Automatic checks</h3><p>A configured GitHub Actions workflow can run tests on pushes or pull requests.</p></div>
+        <div data-a="" style="--i:6"><h3>History</h3><p>The PR records review comments and decisions. After approval, merge the branch into main.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">Instructor demo: watch how a pull request works. You’ll open your own PR for the final SQL task.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 15: Git and GitHub checkpoint">
+  <div class="wrap">
+    <h2 data-a="">Before the break: <span class="git">check your progress</span></h2>
+    <div class="cols">
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">Local changes saved</h3><p>Your README edits are committed. You’ve created a branch, used stash and merged your changes into main.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">Connected to GitHub</h3><p>Your repository shows the commit you pushed. The edit made on GitHub also appears in your local README after pulling.</p></div>
+        <div data-a="" style="--i:5"><h3 class="git">Everyone caught up?</h3><p>Pause here so we can help anyone who is behind. We’ll use this same workflow for the final database task.</p></div>
+      </div>
+      <div class="term" data-a="" style="--i:4">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/committee-notes</span></div>
+<pre><span class="p">$</span> git status
+<span class="c">On branch main</span>
+<span class="c">nothing to commit, working tree clean</span>
+
+<span class="p">$</span> git log</pre>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i: 7; visibility: hidden;">This is a checkpoint for our live walkthrough. Your pair challenge comes after the database explanation.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 16: Break">
+  <div class="wrap">
+    <h2 data-a=""><span class="git">Break</span><br>Next: <span class="db">databases</span></h2>
+<p class="lead" data-a="" style="--i:2">Keep your repository ready. After the break, we’ll query shared data and submit our SQL through pull requests.</p><div class="terms"><div data-a="" style="--i:4"><b>Git</b><p>We saved changes locally.</p></div><div data-a="" style="--i:5"><b>GitHub</b><p>We pushed and pulled our changes.</p></div><div data-a="" style="--i:6"><b>Next</b><p>One pair challenge, then submit your SQL in a PR.</p></div></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 17: Before databases">
   <div class="wrap">
     <h2 data-a="">Before databases: <span class="db">files everywhere</span></h2>
     <div class="cols">
@@ -343,19 +393,18 @@
 <pre class="type"><span style="--i:0"><span class="c">name,email,city</span></span><span style="--i:1">Sara Ali,sara@mail.com,Cairo</span><span style="--i:2">Omar Nabil,omar@mail,Alex</span><span style="--i:3"><span class="k">sara ali,sara@mail.com,cairo</span></span><span style="--i:4">Lina Fawzy,<span class="k">,</span>Cairo</span><span style="--i:5">Youssef Adel,youssef@mail.com,<span class="k">Gizaa</span></span></pre>
       </div>
       <div class="rules">
-        <div data-a="" style="--i:3"><h3>Copies of the same thing</h3><p>Sara is in the file twice. Change one line and the other is now wrong.</p></div>
-        <div data-a="" style="--i:4"><h3>No rules</h3><p>Nothing stops an empty email or a typo in the city.</p></div>
-        <div data-a="" style="--i:5"><h3>One editor at a time</h3><p>Two people save the same file, and one person's work is lost.</p></div>
-        <div data-a="" style="--i:6"><h3>Slow to search</h3><p>To find one student, the program reads the whole file, every time.</p></div>
+        <div data-a="" style="--i:3"><h3>Copies of the same thing</h3><p>Sara appears twice. Database constraints can enforce rules such as unique email addresses.</p></div>
+        <div data-a="" style="--i:4"><h3>Validation is our job</h3><p>Our application must reject missing values and inconsistent data.</p></div>
+        <div data-a="" style="--i:5"><h3>Concurrent edits</h3><p>Without coordination, simultaneous saves can overwrite each other.</p></div>
+        <div data-a="" style="--i:6"><h3>Searching takes work</h3><p>A simple CSV lookup may scan the file. Databases offer indexes to speed suitable searches.</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 12. What is a database -->
-<section class="slide" aria-label="Slide 12: What is a database">
+<section class="slide" aria-label="Slide 18: What is a database">
   <div class="wrap">
-    <h2 data-a="">A database is <span class="db">organized data</span><br>you can ask questions.</h2>
+    <h2 data-a=""><span class="db">Organized data</span><br>you can query</h2>
     <div class="table-wrap" data-a="" style="--i:2">
       <table>
         <caption>table: users &nbsp;<span class="q">WHERE city = 'Cairo'</span><i class="cursor"></i></caption>
@@ -369,22 +418,21 @@
       </table>
     </div>
     <div class="terms">
-      <div data-a="" style="--i:6"><b>table</b><p>One kind of thing, like users or orders.</p></div>
+      <div data-a="" style="--i:6"><b>table</b><p>One kind of thing, like users or registrations.</p></div>
       <div data-a="" style="--i:7"><b>row</b><p>One item: a single user.</p></div>
       <div data-a="" style="--i:8"><b>column</b><p>One detail about every item: name, email, city.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 13. SQL in four verbs -->
-<section class="slide" aria-label="Slide 13: SQL in four verbs">
+<section class="slide" aria-label="Slide 19: SQL in four verbs">
   <div class="wrap">
     <h2 data-a="">SQL: <span class="db">four things you do to data</span></h2>
     <div class="quad">
       <div data-a="" style="--i:2">
         <p class="qlbl"><span class="verb post">Create</span> add a row</p>
-        <div class="term"><pre><span class="k">INSERT INTO</span> users (name, city)
-<span class="k">VALUES</span> (<span class="s">'Mona Said'</span>, <span class="s">'Cairo'</span>);</pre></div>
+        <div class="term"><pre><span class="k">INSERT INTO</span> users (id, name, city)
+<span class="k">VALUES</span> (<span class="n">1001</span>, <span class="s">'Mona Said'</span>, <span class="s">'Cairo'</span>);</pre></div>
       </div>
       <div data-a="" style="--i:3">
         <p class="qlbl"><span class="verb">Read</span> get rows back</p>
@@ -404,14 +452,81 @@
 <span class="k">WHERE</span>  id = <span class="n">4</span>;</pre></div>
       </div>
     </div>
-    <p class="qwarn" data-a="" style="--i:7"><b>Always write the <code>WHERE</code>.</b> Without it, <code>UPDATE</code> and <code>DELETE</code> change every row in the table.</p>
+    <p class="qwarn" data-a="" style="--i:7"><b>Check your <code>WHERE</code>.</b> Without it, UPDATE and DELETE affect every row. Use BEGIN and ROLLBACK for the demo to restore the shared data.</p>
   </div>
 </section>
 
-<!-- 14. Ask better questions -->
-<section class="slide" aria-label="Slide 14: Ask better questions">
+<section class="slide" aria-label="Slide 20: Filtering with multiple conditions">
   <div class="wrap">
-    <h2 data-a="">Ask <span class="db">better questions</span></h2>
+    <h2 data-a="">WHERE, <span class="db">AND &amp; OR</span></h2>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>multiple-filters.sql</span></div>
+<pre><span class="k">SELECT</span> name, city, sessions_attended
+<span class="k">FROM</span> public.users
+<span class="k">WHERE</span> city = <span class="s">'Giza'</span>
+  <span class="k">AND</span> track = <span class="s">'Design'</span>
+  <span class="k">AND</span> sessions_attended &gt;= <span class="n">2</span>;</pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="db">WHERE selects rows</h3><p>A condition keeps the rows that match. Text values go inside single quotes.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">AND requires every condition</h3><p>Here, the city, track and attendance must all match. The operator &gt;= means greater than or equal to.</p></div>
+        <div data-a="" style="--i:5"><h3 class="db">OR allows either condition</h3><p>Use OR when either choice can match. Use parentheses when mixing AND and OR.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">Follow along with this example first. Change one condition and compare the result count.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 21: Relations">
+  <div class="wrap">
+    <h2 data-a="">Relations: <span class="db">tables that point</span></h2>
+    <div class="cols">
+      <div class="stack" data-a="" style="--i:2">
+        <svg class="graph er" viewBox="0 0 560 190">
+          <rect x="2" y="2" width="200" height="146" rx="10"></rect>
+          <rect x="2" y="2" width="200" height="38" rx="10" class="er-head"></rect>
+          <text x="20" y="27" class="er-t" style="--d:.2s">users</text>
+          <text x="20" y="70" style="--d:.3s"><tspan class="er-pk">id</tspan>  PK</text>
+          <text x="20" y="102" style="--d:.35s">name</text>
+          <text x="20" y="134" style="--d:.4s">city</text>
+          <rect x="356" y="2" width="200" height="182" rx="10"></rect>
+          <rect x="356" y="2" width="200" height="38" rx="10" class="er-head"></rect>
+          <text x="374" y="27" class="er-t" style="--d:.5s">registrations</text>
+          <text x="374" y="70" style="--d:.6s">id  PK</text>
+          <text x="374" y="102" style="--d:.65s"><tspan class="er-pk">user_id</tspan>  FK</text>
+          <text x="374" y="134" style="--d:.7s">event</text>
+          <text x="374" y="166" style="--d:.75s">status</text>
+          <path pathLength="1" stroke="var(--git)" d="M202 65 C280 65 280 97 356 97" style="--d:1s"></path>
+          <circle cx="202" cy="65" r="6" fill="var(--git)" style="--d:1s"></circle>
+          <circle cx="356" cy="97" r="6" fill="var(--git)" style="--d:1.6s"></circle>
+          <text x="218" y="55" style="--d:1.4s">1</text>
+          <text x="340" y="122" text-anchor="end" style="--d:1.7s">many</text>
+          <circle class="packet" r="4" fill="#fff"><animateMotion dur="2.4s" begin="2s" repeatCount="indefinite" path="M202 65 C280 65 280 97 356 97"></animateMotion></circle>
+        </svg>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>schema.sql</span></div>
+<pre><span class="k">CREATE TABLE</span> registrations (
+  id      <span class="k">INTEGER PRIMARY KEY</span>,
+  user_id <span class="k">INTEGER NOT NULL REFERENCES</span> users(id),
+  event   <span class="k">TEXT NOT NULL</span>,
+  status  <span class="k">TEXT NOT NULL</span>
+);</pre>
+        </div>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">Primary key</h3><p>A unique, non-null identifier for each row, usually <code>id</code>.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">Foreign key</h3><p>A column that stores another table's primary key. <code>user_id</code> identifies who registered.</p></div>
+        <div data-a="" style="--i:5"><h3>One to many</h3><p>One user can have many registrations. Each registration belongs to one user.</p></div>
+        <div data-a="" style="--i:6"><h3>Many to many</h3><p>With a separate events table, registrations can link users and events through <code>user_id</code> and <code>event_id</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 22: Ask better questions">
+  <div class="wrap">
+    <h2 data-a=""><span class="db">Grouping &amp; sorting</span></h2>
     <div class="cols">
       <div class="term" data-a="" style="--i:2">
         <div class="term-bar"><i></i><i></i><i></i><span>query.sql</span></div>
@@ -419,7 +534,7 @@
 <span class="k">FROM</span>     users
 <span class="k">WHERE</span>    joined &gt;= <span class="s">'2026-01-01'</span>
 <span class="k">GROUP BY</span> city
-<span class="k">ORDER BY</span> people <span class="k">DESC</span>
+<span class="k">ORDER BY</span> people <span class="k">DESC</span>, city <span class="k">ASC</span>
 <span class="k">LIMIT</span>    <span class="n">3</span>;</pre>
       </div>
       <div class="table-wrap calm" data-a="" style="--i:4">
@@ -443,60 +558,13 @@
   </div>
 </section>
 
-<!-- 15. Relations -->
-<section class="slide" aria-label="Slide 15: Relations">
-  <div class="wrap">
-    <h2 data-a="">Relations: <span class="db">tables that point</span></h2>
-    <div class="cols">
-      <div class="stack" data-a="" style="--i:2">
-        <svg class="graph er" viewBox="0 0 560 190">
-          <rect x="2" y="2" width="200" height="146" rx="10"></rect>
-          <rect x="2" y="2" width="200" height="38" rx="10" class="er-head"></rect>
-          <text x="20" y="27" class="er-t" style="--d:.2s">users</text>
-          <text x="20" y="70" style="--d:.3s"><tspan class="er-pk">id</tspan>  PK</text>
-          <text x="20" y="102" style="--d:.35s">name</text>
-          <text x="20" y="134" style="--d:.4s">city</text>
-          <rect x="356" y="2" width="200" height="182" rx="10"></rect>
-          <rect x="356" y="2" width="200" height="38" rx="10" class="er-head"></rect>
-          <text x="374" y="27" class="er-t" style="--d:.5s">orders</text>
-          <text x="374" y="70" style="--d:.6s">id  PK</text>
-          <text x="374" y="102" style="--d:.65s"><tspan class="er-pk">user_id</tspan>  FK</text>
-          <text x="374" y="134" style="--d:.7s">item</text>
-          <text x="374" y="166" style="--d:.75s">total</text>
-          <path pathLength="1" stroke="var(--git)" d="M202 65 C280 65 280 97 356 97" style="--d:1s"></path>
-          <circle cx="202" cy="65" r="6" fill="var(--git)" style="--d:1s"></circle>
-          <circle cx="356" cy="97" r="6" fill="var(--git)" style="--d:1.6s"></circle>
-          <text x="218" y="55" style="--d:1.4s">1</text>
-          <text x="340" y="122" text-anchor="end" style="--d:1.7s">many</text>
-          <circle class="packet" r="4" fill="#fff"><animateMotion dur="2.4s" begin="2s" repeatCount="indefinite" path="M202 65 C280 65 280 97 356 97"></animateMotion></circle>
-        </svg>
-        <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>schema.sql</span></div>
-<pre><span class="k">CREATE TABLE</span> orders (
-  id      <span class="k">INTEGER PRIMARY KEY</span>,
-  user_id <span class="k">INTEGER REFERENCES</span> users(id),
-  item    <span class="k">TEXT NOT NULL</span>
-);</pre>
-        </div>
-      </div>
-      <div class="rules">
-        <div data-a="" style="--i:3"><h3 class="git">Primary key</h3><p>A column that is unique for every row, usually <code>id</code>.</p></div>
-        <div data-a="" style="--i:4"><h3 class="git">Foreign key</h3><p>A column that stores another table's primary key. <code>user_id</code> says who placed the order.</p></div>
-        <div data-a="" style="--i:5"><h3>One to many</h3><p>One user has many orders. Each order has one user.</p></div>
-        <div data-a="" style="--i:6"><h3>Many to many</h3><p>Students take many courses, courses have many students. A middle table <code>enrollments</code> holds both keys.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 16. SQL vs NoSQL -->
-<section class="slide" aria-label="Slide 16: SQL vs NoSQL">
+<section class="slide" aria-label="Slide 23: SQL vs NoSQL">
   <div class="wrap">
     <h2 data-a="">Two ways to store data</h2>
     <div class="vs">
       <div>
         <h3 class="db">SQL</h3>
-        <p>Tables with fixed columns, like a strict spreadsheet. Great when data has clear structure and relationships.</p>
+        <p>Relational tables with defined columns and constraints. A strong fit for structured data and relationships.</p>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>query.sql</span></div>
 <pre><span class="k">SELECT</span> name, email
@@ -508,7 +576,7 @@
       <div class="vs-mid"></div>
       <div>
         <h3 class="git">NoSQL</h3>
-        <p>Flexible documents, like JSON files. Great when each item can look a bit different, or data changes fast.</p>
+        <p>Non-relational models include documents, key-value stores and graphs. This example shows a document database.</p>
         <div class="term">
           <div class="term-bar"><i></i><i></i><i></i><span>users collection</span></div>
 <pre>{
@@ -517,14 +585,13 @@
   <span class="s">"skills"</span>: [<span class="s">"git"</span>, <span class="s">"sql"</span>]
 }</pre>
         </div>
-        <p class="eg">Examples: <b>MongoDB</b>, <b>Firebase</b>, <b>Redis</b></p>
+        <p class="eg">Document example: <b>MongoDB</b></p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 17. GitHub and databases together -->
-<section class="slide" aria-label="Slide 17: GitHub and databases together">
+<section class="slide" aria-label="Slide 24: GitHub and databases together">
   <div class="wrap">
     <h2 data-a="">Working <span class="git">together</span></h2>
     <div class="cols">
@@ -533,34 +600,131 @@
 <pre class="type"><span style="--i:0">my-app/</span><span style="--i:1">├── src/</span><span style="--i:2">├── <span class="t-db">migrations/</span></span><span style="--i:3">│   ├── <span class="t-db">001_create_users.sql</span></span><span style="--i:4">│   └── <span class="t-db">002_add_city.sql</span></span><span style="--i:5">├── <span class="t-git">.github/workflows/test.yml</span><span class="ci"><span class="run">running</span><span class="ok">passed</span></span></span><span style="--i:6">├── .env.example</span><span style="--i:7">└── .gitignore   <span class="c"># contains .env</span></span></pre>
       </div>
       <div class="rules">
-        <div data-a="" style="--i:4"><h3 class="db">Database changes live in Git</h3><p>Each change to the tables is a small <strong>migration</strong> file. The whole team gets the same structure.</p></div>
-        <div data-a="" style="--i:5"><h3 class="git">Tests run on every push</h3><p>GitHub Actions starts a test database, runs the migrations, and checks that nothing broke.</p></div>
-        <div data-a="" style="--i:6"><h3 style="color:var(--red)">Never commit passwords</h3><p>Keep the database password in <code>.env</code> and list it in <code>.gitignore</code>. Online, store it in GitHub Secrets.</p></div>
+        <div data-a="" style="--i:4"><h3 class="db">Database changes live in Git</h3><p>Save schema changes as <strong>migration</strong> files. Teammates apply them to reproduce the structure.</p></div>
+        <div data-a="" style="--i:5"><h3 class="git">Automation we configure</h3><p>A workflow can create a test database, run migrations and execute tests on pushes or PRs.</p></div>
+        <div data-a="" style="--i:6"><h3 style="color:var(--red)">Never commit passwords</h3><p>Keep the database password in <code>.env</code> and list it in <code>.gitignore</code>. Use GitHub Actions secrets for CI credentials.</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 18. Recap -->
-<section class="slide" aria-label="Slide 18: Recap">
+<section class="slide" aria-label="Slide 25: Practice SQL together">
+  <div class="wrap">
+    <h2 data-a="">Follow along: <span class="db">SQL queries</span></h2>
+<div class="cols"><div class="rules"><div data-a="" style="--i:3"><h3 class="git">1. Connect</h3><p>Use the connection details shared by the instructor. Everyone works with the same users table.</p></div><div data-a="" style="--i:4"><h3 class="git">2. Read and compare</h3><p>Find users in Cairo. Sort names alphabetically. Then count users in each city.</p></div><div data-a="" style="--i:5"><h3 class="git">3. Watch the data change</h3><p>Follow the instructor’s INSERT, UPDATE and DELETE demo. Finish with ROLLBACK to restore the challenge data.</p></div></div><div class="term" data-a="" style="--i:4"><div class="term-bar"><i></i><i></i><i></i><span>queries/pair01.sql</span></div><pre><span class="c">-- Users in Cairo, sorted by name</span>
+<span class="k">SELECT</span> id, name, city
+<span class="k">FROM</span> users
+<span class="k">WHERE</span> city = <span class="s">'Cairo'</span>
+<span class="k">ORDER BY</span> name;
+
+<span class="c">-- Save each query with a comment</span></pre></div></div><p class="session-note" data-a="" style="--i:7">Follow the instructor’s queries, then solve the challenge in pairs. There is one shared table: public.users.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 26: Pair challenge: find the 67">
+  <div class="wrap">
+    <h2 data-a="">Pair challenge: <span class="git">find the 67</span></h2>
+    <div class="cols">
+      <div>
+        <div class="big challenge-number" data-a="" style="--i:2">67</div>
+        <p class="lead" data-a="" style="--i:3">one number in the result</p>
+        <p class="challenge-detail" data-a="" style="--i:4">Two people. One query.<br>First verified answer wins.</p>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="db">Your task</h3><p>How many Backend members live in Cairo, are available on Saturday and have attended at least three sessions?</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">Your result</h3><p>Use <code>public.users</code>. Your query must return one row with one number: 67.</p></div>
+        <div data-a="" style="--i:5"><h3 class="db">Your team</h3><p>Work in pairs. Show the instructor your query and result, and explain how it answers the question.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">The first pair with a verified correct query wins. Then save your answer and submit it through a pull request.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 27: Submit SQL through a pull request">
+  <div class="wrap">
+    <h2 data-a="">Your pair’s SQL, <span class="git">your PR</span></h2>
+<div class="cols"><div class="term" data-a="" style="--i:2"><div class="term-bar"><i></i><i></i><i></i><span>from the team exercise repository</span></div><pre><span class="p">$</span> git clone &lt;repo-url&gt;
+<span class="p">$</span> cd committee-sql
+<span class="p">$</span> git branch pair01
+<span class="p">$</span> git checkout pair01
+<span class="c"># Save queries/pair01.sql</span>
+<span class="p">$</span> git add queries/pair01.sql
+<span class="p">$</span> git commit -m <span class="s">"Add my SQL queries"</span>
+<span class="p">$</span> git push origin pair01</pre></div><div class="rules"><div data-a="" style="--i:3"><h3 class="git">1. Save the answer</h3><p>Clone the team repository, create your pair’s branch and save the challenge query in queries/pair01.sql.</p></div><div data-a="" style="--i:4"><h3 class="git">2. Open your PR</h3><p>Add both names and explain your conditions in a comment. Commit, push and open one PR per pair.</p></div><div data-a="" style="--i:5"><h3 class="git">3. Review another pair</h3><p>Check another pair’s query before the instructor merges approved work. Every pair finishes, even after a winner is announced.</p></div></div></div><p class="session-note" data-a="" style="--i:7">The instructor verifies the race winner first. Submit the same SQL afterward; PR speed does not decide the winner.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 28: Recap">
   <div class="wrap">
     <h2 data-a="">Recap</h2>
     <ul class="recap">
-      <li data-a="" style="--i:1"><b class="git">Git</b><p>Tracks every version of your code on your computer.</p></li>
+      <li data-a="" style="--i:1"><b class="git">Git</b><p>Records committed snapshots locally. Branches, merge, stash and rebase help organize work.</p></li>
       <li data-a="" style="--i:2"><b class="git">GitHub</b><p>Hosts it online. Branches and pull requests let a team build together safely.</p></li>
-      <li data-a="" style="--i:3"><b class="db">Database</b><p>Replaced messy files. Tables (SQL) link to each other through keys. NoSQL stores documents.</p></li>
-      <li data-a="" style="--i:4"><b>Together</b><p>Migrations in Git, tests on every push, and passwords kept out of the repo.</p></li>
+      <li data-a="" style="--i:3"><b class="db">Database</b><p>Organizes data for queries. Relational tables use keys; NoSQL offers several other data models.</p></li>
+      <li data-a="" style="--i:4"><b>Together</b><p>SQL and migrations in Git, review through PRs, configured automation, and credentials kept out.</p></li>
     </ul>
-    <p class="try lead" data-a="" style="--i:6">Try it: make a repo, add a SQLite database, and open your first pull request.</p>
+    <p class="try lead" data-a="" style="--i:6">We followed along together, then used Git and SQL in one final task in pairs.</p>
+  </div>
+</section>
+
+<section class="slide committee-cover" aria-label="Slide 29: Thank you">
+  <div class="wrap">
+    <div class="logo-lockup committee-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS’ POWERS UP</small></span></div>
+    <p class="committee-kicker" data-a="" style="--i:1">NUSU · TECHNICAL COMMITTEE</p>
+    <h1 data-a="" style="--i:2">Thank<br><span class="git">you</span></h1>
+    <p class="committee-tagline" data-a="" style="--i:4">Keep building. See you next session.</p>
+    <div class="logo-lockup committee-mark" data-a="" style="--i:3"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg></div>
   </div>
 </section>
 
 <div class="brand" aria-hidden="true"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU</span></div>
-<div class="counter" aria-live="polite"><b id="cur">03</b> / <span id="tot">18</span></div>
+<div class="counter" aria-live="polite"><b id="cur">15</b> / <span id="tot">29</span></div>
 <div class="progress" id="bar"></div>
 </div>
 
 <script src="deck.js"></script>
 
 
-</body></html>
+<audio class="audio-output" style="display: none;"></audio><div id="volume-booster-visusalizer">
+                    <div class="sound">
+                        <div class="sound-icon"></div>
+                        <div class="sound-wave sound-wave_one"></div>
+                        <div class="sound-wave sound-wave_two"></div>
+                        <div class="sound-wave sound-wave_three"></div>
+                    </div>
+                    <div class="segments-box">
+                        <div data-range="1-20" class="segment"><span></span></div>
+                        <div data-range="21-40" class="segment"><span></span></div>
+                        <div data-range="41-60" class="segment"><span></span></div>
+                        <div data-range="61-80" class="segment"><span></span></div>
+                        <div data-range="81-100" class="segment"><span></span></div>
+                    </div>
+                </div><auto-scroll></auto-scroll><audio class="audio-output" style="display: none;"></audio><div id="volume-booster-visusalizer">
+                    <div class="sound">
+                        <div class="sound-icon"></div>
+                        <div class="sound-wave sound-wave_one"></div>
+                        <div class="sound-wave sound-wave_two"></div>
+                        <div class="sound-wave sound-wave_three"></div>
+                    </div>
+                    <div class="segments-box">
+                        <div data-range="1-20" class="segment"><span></span></div>
+                        <div data-range="21-40" class="segment"><span></span></div>
+                        <div data-range="41-60" class="segment"><span></span></div>
+                        <div data-range="61-80" class="segment"><span></span></div>
+                        <div data-range="81-100" class="segment"><span></span></div>
+                    </div>
+                </div><auto-scroll></auto-scroll><audio class="audio-output" style="display: none;"></audio><div id="volume-booster-visusalizer">
+                    <div class="sound">
+                        <div class="sound-icon"></div>
+                        <div class="sound-wave sound-wave_one"></div>
+                        <div class="sound-wave sound-wave_two"></div>
+                        <div class="sound-wave sound-wave_three"></div>
+                    </div>
+                    <div class="segments-box">
+                        <div data-range="1-20" class="segment"><span></span></div>
+                        <div data-range="21-40" class="segment"><span></span></div>
+                        <div data-range="41-60" class="segment"><span></span></div>
+                        <div data-range="61-80" class="segment"><span></span></div>
+                        <div data-range="81-100" class="segment"><span></span></div>
+                    </div>
+                </div></body><auto-scroll></auto-scroll></html>

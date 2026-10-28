@@ -36,7 +36,7 @@ decks/
   nusu-logo.svg       Logo used by .logo-lockup.
   fonts/              Self-hosted woff2 (latin + latin-ext) and fonts.css: Anton, Poppins, JetBrains Mono
                       (decks), Schibsted Grotesk (menu and editor UI). Loaded by every deck, index.html and kit.css.
-  github-databases.html     Week 1 · Session 1, 18 slides
+  github-databases.html     Week 1 · Session 1, 29 slides
   apis-aspnet.html          Week 1 · Session 2, 13 slides
   oop-interfaces.html       Week 2 · Session 1, 8 slides
   efcore-architecture.html  Week 2 · Session 2, 8 slides
@@ -145,6 +145,10 @@ Then look at every changed slide in a screenshot, both settled and mid-entrance 
 
 ## Known state and nits
 
-- In `github-databases.html` the "Everyday workflow" slide (`aria-label="Slide 3: ..."`) sits 10th, after Pull requests. It was probably moved in the editor; confirm the intended order before renumbering.
+- The first deck uses a live follow-along for Git and GitHub, a catch-up checkpoint and break, then database explanation and SQL examples. One paired challenge at the end finds exactly 67 matching members, then submits the SQL through a PR. Stash and rebase stay in the main flow; forks are a brief optional note.
 - A period right after an inline `code` chip looks slightly detached. That is the chip padding from shared `nusu.css`, not a typo.
 - Saved files contain whatever counter text was showing at save time (for example `<b id="cur">03</b>`). `show()` overwrites it on load, so it is harmless.
+
+## PostgreSQL workshop kit
+
+[workshop/postgresql/README.md](workshop/postgresql/README.md) explains the one-table database setup. Run 01-schema.sql and 02-seed.sql in Beekeeper Studio to create and populate public.users with 1,000 members. The paired challenge returns exactly 67 matching records.
