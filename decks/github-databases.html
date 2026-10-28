@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="deck-version" content="9">
+<meta name="deck-version" content="26">
 <title>GitHub &amp; Databases</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="nusu.css">
@@ -39,14 +39,37 @@
   /* panels unfold top to bottom */
   .is-active :where(.term, .table-wrap, .stack, .defn)[data-a] { animation-name: unfold; animation-duration: .9s; }
   @keyframes unfold { from { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(8px); opacity: .4; } to { clip-path: inset(0 round 12px); } }
+  .setup-rules { gap: 18px; }
+  .setup-rules > div { padding: 10px 0 0; }
+  .setup-rules > div:first-child { padding-top: 0; }
+  .committee-cover { padding: 0; overflow: hidden; background: radial-gradient(ellipse at 89% 5%, #0F548D 0%, transparent 47%), radial-gradient(ellipse at 12% 100%, #0F3056 0%, transparent 50%), var(--bg); }
+  .committee-cover::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#a3b6ca16 1px, transparent 1px), linear-gradient(90deg, #a3b6ca16 1px, transparent 1px); background-size: 96px 96px; }
+  .committee-cover .committee-lockup { position: absolute; left: 96px; top: 82px; display: flex; align-items: center; gap: 18px; }
+  .committee-lockup svg { width: 76px; height: 92px; }
+  .committee-lockup p { color: var(--fg); font-size: 29px; font-weight: 700; line-height: 1.15; letter-spacing: .5px; }
+  .committee-lockup small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 10px; letter-spacing: .2px; }
+  .committee-cover .committee-kicker { position: absolute; left: 64px; top: 265px; color: var(--git); font-size: 32px; font-weight: 700; }
+  .committee-cover h1 { position: absolute; left: 64px; top: 355px; font-family: var(--body); font-size: 160px; font-weight: 700; line-height: .98; letter-spacing: -7px; text-transform: none; text-wrap: initial; }
+  .committee-cover .committee-tagline { position: absolute; left: 100px; top: 725px; font-size: 38px; color: var(--muted); }
+  .committee-cover .committee-symbol { position: absolute; left: 1210px; top: 190px; width: 550px; height: 650px; }
+  .stage:has(> .committee-cover.is-active) > .brand { visibility: hidden; }
 </style>
 </head>
 <body>
 <div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="stage">
+<!-- Opening artwork supplied by the presenter. -->
+<section class="slide committee-cover" aria-label="Slide 1: Technical Committee">
+  <div class="committee-lockup"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><p>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS' POWERS UP</small></p></div>
+  <p class="committee-kicker" style="translate: 32.59px 65.64px;">TECHNICAL COMMITTEE · SESSION 01</p>
+  <h1 style="translate: 32.59px 65.64px;">Technical<br>Committee</h1>
+  <p class="committee-tagline" style="translate: 32.59px 65.64px;">Setting the standard</p>
+  <svg class="committee-symbol" viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg>
+</section>
+
 
 <!-- 1. Title -->
-<section class="slide" aria-label="Slide 1: Title">
+<section class="slide" aria-label="Slide 2: Title">
   <div class="wrap">
     <div class="logo-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION</span></div>
     <svg class="graph title-graph" viewBox="0 0 760 130">
@@ -66,9 +89,7 @@
     <p class="hint" data-a="" style="--i: 6; visibility: hidden;"><kbd>→</kbd> next <kbd>←</kbd> back</p>
   </div>
 </section>
-
-<!-- 2. Git vs GitHub -->
-<section class="slide" aria-label="Slide 2: Git vs GitHub">
+<section class="slide" aria-label="Slide 3: Git vs GitHub">
   <div class="wrap">
     <h2 data-a="">Git is the tool.<br><span class="git">GitHub is the place.</span></h2>
     <div class="cols">
@@ -91,29 +112,23 @@
     </div>
   </div>
 </section>
-
-<!-- 3. The everyday workflow -->
-
-
-<!-- 4. Start a repository -->
-<section class="slide" aria-label="Slide 4: Start a repository">
+<section class="slide" aria-label="Slide 4: Create a local Git repository">
   <div class="wrap">
-    <h2 data-a="">Step 1: <span class="git">get a repository</span></h2>
+    <h2 data-a="">Step 1: <span class="git">create a Git repository</span></h2>
     <div class="cols">
       <div class="rules">
-        <div data-a="" style="--i:2"><h3 class="git mono">git init</h3><p>Turn the folder you are in into a repository.</p></div>
-        <div data-a="" style="--i:3"><h3 class="git mono">git clone &lt;url&gt;</h3><p>Download a repository that already exists on GitHub.</p></div>
-        <div data-a="" style="--i:4"><h3 class="git mono">.gitignore</h3><p>A file that lists what Git must never track: secrets, build output, installed packages.</p></div>
+        <div data-a="" style="--i:2"><h3 class="git mono">mkdir &amp; cd</h3><p>Create a project folder, then move into it.</p></div>
+        <div data-a="" style="--i:3"><h3 class="git mono">git init</h3><p>Start tracking this project with Git. It creates a hidden <code>.git</code> folder for the repository's history and settings.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git mono">.gitignore</h3><p>Create this file in your project folder. List secrets, build output, and installed packages to keep out of Git.</p></div>
       </div>
       <div class="term" data-a="" style="--i:3">
-        <div class="term-bar"><i></i><i></i><i></i><span>~/projects</span></div>
-<pre class="type"><span style="--i:0"><span class="p">$</span> git init my-app</span><span style="--i:1"><span class="c">Initialized empty Git repository</span></span><span style="--i:2"><span class="p">$</span> git clone github.com/nusu/website</span><span style="--i:3"><span class="c">Cloning into 'website'... done.</span></span><span style="--i:4"><span class="p">$</span> cat .gitignore</span><span style="--i:5"><span class="s">.env</span></span><span style="--i:6"><span class="s">node_modules/</span></span><span style="--i:7"><span class="s">bin/</span>  <span class="s">obj/</span></span><span style="--i:8"><span class="p">$</span> <i class="cursor"></i></span></pre>
+        <div class="term-bar"><i></i><i></i><i></i><span>Terminal · your project folder</span></div>
+<pre class="type"><span style="--i:0"><span class="p">$</span> mkdir my-app</span><span style="--i:1"><span class="p">$</span> cd my-app</span><span style="--i:2"><span class="p">$</span> git init</span><span style="--i:3"><span class="c">Initialized empty Git repository</span></span><span style="--i:4"><span class="p">$</span> git status</span><span style="--i:5"><span class="c">No commits yet</span></span><span style="--i:6"><span class="c"># Create .gitignore with these lines:</span></span><span style="--i:7"><span class="s">.env</span></span><span style="--i:8"><span class="s">node_modules/</span></span><span style="--i:9"><span class="s">bin/</span></span><span style="--i:10"><span class="s">obj/</span></span></pre>
       </div>
     </div>
+    <p style="margin-top:28px" data-a="">Your repository lives on your computer. Git works offline.</p>
   </div>
 </section>
-
-<!-- 5. Save your changes -->
 <section class="slide" aria-label="Slide 5: Save your changes">
   <div class="wrap">
     <h2 data-a="">Step 2: <span class="git">save your changes</span></h2>
@@ -141,45 +156,99 @@
     </div>
   </div>
 </section>
-
-<!-- 6. Branch and stash -->
-<section class="slide" aria-label="Slide 6: Branch and stash">
+<section class="slide" aria-label="Slide 6: Branch">
   <div class="wrap">
-    <h2 data-a="">Step 3: <span class="git">work on the side</span></h2>
-    <div class="vs">
-      <div>
-        <h3 class="git">Branch</h3>
-        <p>A separate line of work. Try ideas without touching <code>main</code>.</p>
-        <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre><span class="p">$</span> git branch            <span class="c"># list</span>
-<span class="p">$</span> git branch login       <span class="c"># create</span>
-<span class="p">$</span> git switch login       <span class="c"># move</span>
-<span class="p">$</span> git switch -c fix-nav  <span class="c"># both</span></pre>
-        </div>
-        <p class="eg">Older guides use <b>git checkout</b> for the same job.</p>
+    <h2 data-a="">Step 3: <span class="git">Branch</span></h2>
+    <svg class="graph" style="display: block; width: 100%; height: 240px; margin-bottom: 28px; translate: -4px 6px;" viewBox="0 0 760 150" role="img" aria-label="A New_Feature feature branch splits from main, gains commits, and later merges back into main.">
+      <path pathLength="1" stroke="var(--git)" d="M10 95 H750" style="--d:.1s"></path>
+      <path pathLength="1" stroke="var(--db)" d="M190 95 C240 95 240 30 290 30 H470 C520 30 520 95 570 95" style="--d:.6s"></path>
+      <circle cx="30" cy="95" r="9" fill="var(--git)" style="--d:.2s"></circle>
+      <circle cx="110" cy="95" r="9" fill="var(--git)" style="--d:.35s"></circle>
+      <circle cx="190" cy="95" r="9" fill="var(--git)" style="--d:.5s"></circle>
+      <circle cx="330" cy="30" r="9" fill="var(--db)" style="--d:1s"></circle>
+      <circle cx="430" cy="30" r="9" fill="var(--db)" style="--d:1.2s"></circle>
+      <circle class="ring" cx="570" cy="95" r="12"></circle><circle cx="570" cy="95" r="12" fill="var(--bg)" stroke="var(--git)" stroke-width="3" style="--d:1.6s"></circle>
+      <circle class="packet" r="5" fill="#fff"><animateMotion dur="4s" begin="1.8s" repeatCount="indefinite" path="M10 95 H750"></animateMotion></circle><circle class="packet" r="5" fill="var(--git)"><animateMotion dur="3s" begin="2.4s" repeatCount="indefinite" path="M190 95 C240 95 240 30 290 30 H470 C520 30 520 95 570 95"></animateMotion></circle>
+      <circle cx="680" cy="95" r="9" fill="var(--git)" style="--d:1.8s"></circle>
+      <text x="45" y="128" style="--d:.3s">main</text>
+      <text x="355" y="14" text-anchor="middle" style="--d: 1s;">New_Feature</text>
+      <text x="570" y="136" text-anchor="middle" style="--d:1.7s">later: merge</text>
+    </svg>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
+<pre><span class="c"># List branches (* marks the current one)</span>
+<span class="p">$</span> git branch
+
+<span class="c"># Create and switch to a new branch</span>
+<span class="p">$</span> git checkout -b New_Feature
+<span class="c"># Or: git switch -c New_Feature</span>
+
+<span class="c"># Create only / switch to an existing branch</span>
+<span class="p">$</span> git branch &lt;branch-name&gt;
+<span class="p">$</span> git switch &lt;branch-name&gt;</pre>
       </div>
-      <div class="vs-mid"></div>
-      <div>
-        <h3 class="db">Stash</h3>
-        <p>Not ready to commit, but need to switch? Put the changes on a shelf.</p>
-        <div class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
-<pre><span class="p">$</span> git stash         <span class="c"># shelve</span>
-<span class="p">$</span> git switch main   <span class="c"># urgent fix</span>
-<span class="p">$</span> git switch login
-<span class="p">$</span> git stash pop     <span class="c"># bring back</span></pre>
-        </div>
-        <p class="eg"><b>git stash list</b> shows everything on the shelf.</p>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">A separate line of work</h3><p>Build a feature without changing <code>main</code>.</p></div>
+        <div data-a="" style="--i:4"><h3>Create &amp; switch</h3><p><code>git checkout -b &lt;branch-name&gt;</code> does both. You can also use <code>git switch -c</code>.</p></div>
+        <div data-a="" style="--i:5"><h3>List, create, or move</h3><p><code>git branch</code> lists branches. Add a name to create one without switching. <code>git switch</code> moves to an existing branch.</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 7. Sync with GitHub -->
-<section class="slide" aria-label="Slide 7: Sync with GitHub">
+<section class="slide" aria-label="Slide 7: Stashes">
   <div class="wrap">
-    <h2 data-a="">Step 4: <span class="git">stay in sync</span></h2>
+    <h2 data-a=""><span class="git">Stashes</span></h2>
+    <p class="lead" style="margin-bottom:40px" data-a="" style="--i:1">Not ready to commit? Put your unfinished changes on a shelf.</p>
+    <div class="cols">
+      <div class="rules">
+        <div data-a="" style="--i:2"><h3 class="git mono">git stash</h3><p>Save your uncommitted tracked-file changes temporarily, so you can work on something else.</p></div>
+        <div data-a="" style="--i:3"><h3 class="git mono">git stash list</h3><p>See the stashes you have saved.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git mono">git stash pop</h3><p>Bring back the latest stash. Git removes it from the shelf if it applies without conflicts.</p></div>
+      </div>
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/my-app · unfinished feature</span></div>
+<pre><span class="p">$</span> git stash
+<span class="p">$</span> git stash list
+
+<span class="c"># Handle another task</span>
+<span class="p">$</span> git switch main
+
+<span class="c"># Return and restore your work</span>
+<span class="p">$</span> git switch New_Feature
+<span class="p">$</span> git stash pop</pre>
+      </div>
+    </div>
+    <p style="margin-top:28px" data-a="" style="--i:6">New, untracked files? Use <code>git stash -u</code> to include them.</p>
+  </div>
+</section>
+<section class="slide" aria-label="Slide 8: Merge a branch">
+  <div class="wrap">
+    <h2 data-a="">Step 4: <span class="git">merge your work</span></h2>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/my-app</span></div>
+<pre><span class="c"># Commit your changes on login first</span>
+<span class="p">$</span> git switch main
+<span class="p">$</span> git merge login
+
+<span class="c"># Test the result, then clean up</span>
+<span class="p">$</span> git branch -d login</pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:1"><h3 class="git">1. Switch to the destination</h3><p><code>git switch main</code> selects the branch that will receive the work.</p></div>
+        <div data-a="" style="--i:3"><h3 class="git">2. Bring the feature in</h3><p><code>git merge login</code> brings the committed work from <code>login</code> into <code>main</code>.</p></div>
+        <div data-a="" style="--i:4"><h3>3. Test &amp; tidy up</h3><p>Check the app still works. Delete the merged branch with <code>-d</code>; its commits remain in the history.</p></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:32px" data-a="">If Git reports a conflict, resolve it before finishing the merge.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 9: Sync with GitHub">
+  <div class="wrap">
+    <h2 data-a="">Step 5: <span class="git">stay in sync</span></h2>
     <div class="table-wrap wrap-cells sync" data-a="" style="--i:2">
       <table>
         <thead><tr><th>command</th><th>what it does</th><th>changes your files?</th></tr></thead>
@@ -198,9 +267,7 @@
     </div>
   </div>
 </section>
-
-<!-- 8. Merge conflicts -->
-<section class="slide" aria-label="Slide 8: Merge conflicts">
+<section class="slide" aria-label="Slide 10: Merge conflicts">
   <div class="wrap">
     <h2 data-a="">Conflicts: <span class="git">when Git asks you</span></h2>
     <div class="cols">
@@ -227,9 +294,7 @@
     </div>
   </div>
 </section>
-
-<!-- 9. Contribute on GitHub -->
-<section class="slide" aria-label="Slide 9: Contribute on GitHub">
+<section class="slide" aria-label="Slide 11: Contribute on GitHub">
   <div class="wrap">
     <h2 data-a="">On GitHub: <span class="git">fork, push, propose</span></h2>
     <svg class="graph flow-graph" viewBox="0 0 1000 220">
@@ -261,9 +326,7 @@
     </div>
   </div>
 </section>
-
-<!-- 10. Pull requests -->
-<section class="slide" aria-label="Slide 10: Pull requests">
+<section class="slide" aria-label="Slide 12: Pull requests">
   <div class="wrap">
     <h2 data-a="">Pull requests: <span class="git">teamwork in one page</span></h2>
     <div class="cols">
@@ -302,7 +365,8 @@
       </div>
     </div>
   </div>
-</section><section class="slide" aria-label="Slide 3: The everyday workflow">
+</section>
+<section class="slide" aria-label="Slide 13: The everyday workflow">
   <div class="wrap">
     <h2 data-a="">The everyday loop</h2>
     <svg class="graph flow-graph" viewBox="0 0 1000 170">
@@ -332,9 +396,7 @@
     </div>
   </div>
 </section>
-
-<!-- 11. Before databases -->
-<section class="slide" aria-label="Slide 11: Before databases">
+<section class="slide" aria-label="Slide 14: Before databases">
   <div class="wrap">
     <h2 data-a="">Before databases: <span class="db">files everywhere</span></h2>
     <div class="cols">
@@ -351,9 +413,7 @@
     </div>
   </div>
 </section>
-
-<!-- 12. What is a database -->
-<section class="slide" aria-label="Slide 12: What is a database">
+<section class="slide" aria-label="Slide 15: What is a database">
   <div class="wrap">
     <h2 data-a="">A database is <span class="db">organized data</span><br>you can ask questions.</h2>
     <div class="table-wrap" data-a="" style="--i:2">
@@ -375,9 +435,7 @@
     </div>
   </div>
 </section>
-
-<!-- 13. SQL in four verbs -->
-<section class="slide" aria-label="Slide 13: SQL in four verbs">
+<section class="slide" aria-label="Slide 16: SQL in four verbs">
   <div class="wrap">
     <h2 data-a="">SQL: <span class="db">four things you do to data</span></h2>
     <div class="quad">
@@ -407,9 +465,7 @@
     <p class="qwarn" data-a="" style="--i:7"><b>Always write the <code>WHERE</code>.</b> Without it, <code>UPDATE</code> and <code>DELETE</code> change every row in the table.</p>
   </div>
 </section>
-
-<!-- 14. Ask better questions -->
-<section class="slide" aria-label="Slide 14: Ask better questions">
+<section class="slide" aria-label="Slide 17: Ask better questions">
   <div class="wrap">
     <h2 data-a="">Ask <span class="db">better questions</span></h2>
     <div class="cols">
@@ -442,9 +498,7 @@
     </div>
   </div>
 </section>
-
-<!-- 15. Relations -->
-<section class="slide" aria-label="Slide 15: Relations">
+<section class="slide" aria-label="Slide 18: Relations">
   <div class="wrap">
     <h2 data-a="">Relations: <span class="db">tables that point</span></h2>
     <div class="cols">
@@ -488,9 +542,7 @@
     </div>
   </div>
 </section>
-
-<!-- 16. SQL vs NoSQL -->
-<section class="slide" aria-label="Slide 16: SQL vs NoSQL">
+<section class="slide" aria-label="Slide 19: SQL vs NoSQL">
   <div class="wrap">
     <h2 data-a="">Two ways to store data</h2>
     <div class="vs">
@@ -522,9 +574,7 @@
     </div>
   </div>
 </section>
-
-<!-- 17. GitHub and databases together -->
-<section class="slide" aria-label="Slide 17: GitHub and databases together">
+<section class="slide" aria-label="Slide 20: GitHub and databases together">
   <div class="wrap">
     <h2 data-a="">Working <span class="git">together</span></h2>
     <div class="cols">
@@ -540,9 +590,7 @@
     </div>
   </div>
 </section>
-
-<!-- 18. Recap -->
-<section class="slide" aria-label="Slide 18: Recap">
+<section class="slide" aria-label="Slide 21: Recap">
   <div class="wrap">
     <h2 data-a="">Recap</h2>
     <ul class="recap">
@@ -554,9 +602,126 @@
     <p class="try lead" data-a="" style="--i:6">Try it: make a repo, add a SQLite database, and open your first pull request.</p>
   </div>
 </section>
+<section class="slide" aria-label="Slide 22: Set up Git and GitHub">
+  <div class="wrap">
+    <h2 data-a="">Your desktop. <span class="git">Ready for Git.</span></h2>
+    <div class="cols">
+      <div class="rules setup-rules">
+        <div data-a="" style="--i:1"><h3 class="git">1. Install &amp; create an account</h3><p>Get Git at <a href="https://git-scm.com/downloads" class="db">git-scm.com</a> and GitHub CLI at <a href="https://cli.github.com" class="db">cli.github.com</a>. Sign up at <a href="https://github.com" class="db">github.com</a>. Reopen your terminal.</p></div>
+        <div data-a="" style="--i:2"><h3 class="git">2. Set your commit identity</h3><p>Use your name and a verified GitHub email (or your noreply email in Settings → Emails).</p></div>
+        <div data-a="" style="--i:3"><h3 class="git">3. Connect to GitHub</h3><p style="translate: 4px;">Choose <strong>GitHub.com → HTTPS → Yes</strong> to authenticate Git. Finish sign-in in your browser.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">4. Get your first repository</h3><p>Open a repository → <strong>Code → HTTPS</strong>. Copy its URL into <code>git clone</code>.</p></div>
+      </div>
+      <div class="term" data-a="" style="--i: 2; translate: 0px;">
+        <div class="term-bar"><i></i><i></i><i></i><span>Terminal / PowerShell / Git Bash</span></div>
+<pre><span class="c"># Check Git is installed</span>
+<span class="p">$</span> git --version
+
+<span class="c"># Replace these with your own details</span>
+<span class="p">$</span> git config --global user.name <span class="s">"Your Name"</span>
+<span class="p">$</span> git config --global user.email <span class="s">"you@mail.com"</span>
+
+<span class="c"># Sign in, then check the connection</span>
+<span class="p">$</span> gh auth login
+<span class="p">$</span> gh auth status</pre>
+      </div>
+    </div>
+    <p style="margin-top:20px;font-size:24px" data-a=""><strong class="db">Remember:</strong> your Git name and email label your commits. GitHub sign-in gives you access.</p>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 2. Git vs GitHub -->
+
+
+<!-- 3. The everyday workflow -->
+
+
+<!-- 4. Start a repository -->
+
+
+<!-- 5. Save your changes -->
+
+
+<!-- 6. Branch and stash -->
+
+
+<!-- 7. Sync with GitHub -->
+
+
+<!-- 8. Merge conflicts -->
+
+
+<!-- 9. Contribute on GitHub -->
+
+
+<!-- 10. Pull requests -->
+
+
+<!-- 11. Before databases -->
+
+
+<!-- 12. What is a database -->
+
+
+<!-- 13. SQL in four verbs -->
+
+
+<!-- 14. Ask better questions -->
+
+
+<!-- 15. Relations -->
+
+
+<!-- 16. SQL vs NoSQL -->
+
+
+<!-- 17. GitHub and databases together -->
+
+
+<!-- 18. Recap -->
+
+
+<!-- 19. Set up your desktop -->
+
 
 <div class="brand" aria-hidden="true"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU</span></div>
-<div class="counter" aria-live="polite"><b id="cur">03</b> / <span id="tot">18</span></div>
+<div class="counter" aria-live="polite"><b id="cur">06</b> / <span id="tot">22</span></div>
 <div class="progress" id="bar"></div>
 </div>
 

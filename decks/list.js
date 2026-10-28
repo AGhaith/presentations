@@ -5,7 +5,7 @@ window.DECKS = [
     title: 'GitHub & Databases',
     session: 'Week 1 · Session 1',
     about: 'Git vs GitHub, core Git commands, conflicts, forks and pull requests, SQL queries, relations, SQL vs NoSQL, and how they work together.',
-    slides: 18,
+    slides: 22,
     date: '2026-10-22',
   },
   {
