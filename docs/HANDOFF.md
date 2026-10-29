@@ -39,9 +39,6 @@ Content decisions
 - **APIs & ASP.NET Core** (13 slides): uses Scalar, not Swagger or OpenAPI. It gives an overview of API types (GraphQL, gRPC) first, then REST, then REST in depth.
 - **Slide motion in github-databases.html:** the owner rejected a flashy "light beam" wipe as too much. The current style is subtle: a quiet fade between slides, headings that "surface" (clip-rise while their tracking settles), panels that "unfold", and blocks that "settle". Reuse it if the other decks get polished.
 
-Repo and identity
-- Private GitHub repo: https://github.com/AGhaith/presentations (branch `master`).
-- Commit as `AGhaith <a.wesam2300@nu.edu.eg>`. A commit was once misattributed to another account (`ashalaby191`) because of the wrong email, then amended and force-pushed.
 
 ## What changed, in order
 
@@ -57,6 +54,8 @@ Repo and identity
 10. Fonts were self-hosted and hidden-slide loops stopped, in commit `b3b3a40`.
 
 ## Open items
+
+- User update (2026-10-29): replaced Grouping & Sorting with Aggregate Functions (COUNT, SUM, AVG, MIN, MAX); removed Working Together and the former slide 25 SQL follow-along. First deck now has 27 slides, with challenge/submission/recap/thank-you numbered 24–27. Recap reflects aggregate functions.
 
 - User update (2026-10-29): challenge slide states the member criteria as the task question and requires one row containing the count 67. Removed solution hints and record-list instructions. Pairs show and explain their query; the first verified correct query wins, followed by PR submission.
 

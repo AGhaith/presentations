@@ -4,8 +4,8 @@ window.DECKS = [
     file: 'decks/github-databases.html',
     title: 'GitHub & Databases',
     session: 'Week 1 · Session 1',
-    about: 'Local Git, branches, stash, merge and rebase; GitHub with live follow-along checkpoints; SQL and relations, followed by a paired 67-row challenge submitted through a pull request.',
-    slides: 29,
+    about: 'Local Git, branches, stash, merge and rebase; GitHub with live follow-along checkpoints; SQL, aggregate functions and relations, followed by a paired challenge returning the number 67 submitted through a pull request.',
+    slides: 27,
     date: '2026-10-22',
   },
   {

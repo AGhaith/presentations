@@ -36,7 +36,7 @@ decks/
   nusu-logo.svg       Logo used by .logo-lockup.
   fonts/              Self-hosted woff2 (latin + latin-ext) and fonts.css: Anton, Poppins, JetBrains Mono
                       (decks), Schibsted Grotesk (menu and editor UI). Loaded by every deck, index.html and kit.css.
-  github-databases.html     Week 1 · Session 1, 29 slides
+  github-databases.html     Week 1 · Session 1, 27 slides
   apis-aspnet.html          Week 1 · Session 2, 13 slides
   oop-interfaces.html       Week 2 · Session 1, 8 slides
   efcore-architecture.html  Week 2 · Session 2, 8 slides

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="deck-version" content="27">
+<meta name="deck-version" content="28">
 <title>GitHub &amp; Databases</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="nusu.css">
@@ -524,37 +524,28 @@ obj/</span></pre></div></div>
   </div>
 </section>
 
-<section class="slide" aria-label="Slide 22: Ask better questions">
+<section class="slide" aria-label="Slide 22: Aggregate functions">
   <div class="wrap">
-    <h2 data-a=""><span class="db">Grouping &amp; sorting</span></h2>
+    <h2 data-a=""><span class="db">Aggregate functions</span></h2>
+    <p class="lead" data-a="" style="--i:1">Summarize many rows in one result.</p>
     <div class="cols">
       <div class="term" data-a="" style="--i:2">
-        <div class="term-bar"><i></i><i></i><i></i><span>query.sql</span></div>
-<pre><span class="k">SELECT</span>   city, <span class="k">COUNT</span>(*) <span class="k">AS</span> people
-<span class="k">FROM</span>     users
-<span class="k">WHERE</span>    joined &gt;= <span class="s">'2026-01-01'</span>
-<span class="k">GROUP BY</span> city
-<span class="k">ORDER BY</span> people <span class="k">DESC</span>, city <span class="k">ASC</span>
-<span class="k">LIMIT</span>    <span class="n">3</span>;</pre>
+        <div class="term-bar"><i></i><i></i><i></i><span>summary.sql</span></div>
+<pre><span class="k">SELECT</span>
+  <span class="k">COUNT</span>(*) <span class="k">AS</span> members,
+  <span class="k">SUM</span>(sessions_attended) <span class="k">AS</span> total_sessions,
+  <span class="k">AVG</span>(sessions_attended) <span class="k">AS</span> average_sessions,
+  <span class="k">MIN</span>(sessions_attended) <span class="k">AS</span> fewest_sessions,
+  <span class="k">MAX</span>(sessions_attended) <span class="k">AS</span> most_sessions
+<span class="k">FROM</span> public.users;</pre>
       </div>
-      <div class="table-wrap calm" data-a="" style="--i:4">
-        <table>
-          <caption>result</caption>
-          <thead><tr><th>city</th><th>people</th></tr></thead>
-          <tbody>
-            <tr style="--i:0"><td>Cairo</td><td>2</td></tr>
-            <tr style="--i:1"><td>Alexandria</td><td>1</td></tr>
-            <tr style="--i:2"><td>Giza</td><td>1</td></tr>
-          </tbody>
-        </table>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">COUNT</h3><p><code>COUNT(*)</code> counts rows. <code>COUNT(email)</code> counts rows with a non-NULL email.</p></div>
+        <div data-a="" style="--i:4"><h3 class="db">SUM &amp; AVG</h3><p>Add numeric values, or calculate their average. Here we summarize session attendance.</p></div>
+        <div data-a="" style="--i:5"><h3 class="git">MIN &amp; MAX</h3><p>Find the smallest and largest values. They also work with dates, such as the earliest and latest join date.</p></div>
       </div>
     </div>
-    <div class="terms" style="grid-template-columns:repeat(4,1fr)">
-      <div data-a="" style="--i:6"><b>WHERE</b><p>Keep only the rows that match.</p></div>
-      <div data-a="" style="--i:7"><b>GROUP BY</b><p>Put rows into piles, then <code>COUNT</code>, <code>SUM</code> or <code>AVG</code> each pile.</p></div>
-      <div data-a="" style="--i:8"><b>ORDER BY</b><p>Sort. <code>DESC</code> puts the biggest first.</p></div>
-      <div data-a="" style="--i:9"><b>LIMIT</b><p>Return only the first few rows.</p></div>
-    </div>
+    <p class="session-note" data-a="" style="--i:7">SUM, AVG, MIN and MAX ignore NULL values. Use WHERE before aggregation to summarize only matching rows.</p>
   </div>
 </section>
 
@@ -591,37 +582,7 @@ obj/</span></pre></div></div>
   </div>
 </section>
 
-<section class="slide" aria-label="Slide 24: GitHub and databases together">
-  <div class="wrap">
-    <h2 data-a="">Working <span class="git">together</span></h2>
-    <div class="cols">
-      <div class="term tree" data-a="" style="--i:2">
-        <div class="term-bar"><i></i><i></i><i></i><span>my-app/</span></div>
-<pre class="type"><span style="--i:0">my-app/</span><span style="--i:1">├── src/</span><span style="--i:2">├── <span class="t-db">migrations/</span></span><span style="--i:3">│   ├── <span class="t-db">001_create_users.sql</span></span><span style="--i:4">│   └── <span class="t-db">002_add_city.sql</span></span><span style="--i:5">├── <span class="t-git">.github/workflows/test.yml</span><span class="ci"><span class="run">running</span><span class="ok">passed</span></span></span><span style="--i:6">├── .env.example</span><span style="--i:7">└── .gitignore   <span class="c"># contains .env</span></span></pre>
-      </div>
-      <div class="rules">
-        <div data-a="" style="--i:4"><h3 class="db">Database changes live in Git</h3><p>Save schema changes as <strong>migration</strong> files. Teammates apply them to reproduce the structure.</p></div>
-        <div data-a="" style="--i:5"><h3 class="git">Automation we configure</h3><p>A workflow can create a test database, run migrations and execute tests on pushes or PRs.</p></div>
-        <div data-a="" style="--i:6"><h3 style="color:var(--red)">Never commit passwords</h3><p>Keep the database password in <code>.env</code> and list it in <code>.gitignore</code>. Use GitHub Actions secrets for CI credentials.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" aria-label="Slide 25: Practice SQL together">
-  <div class="wrap">
-    <h2 data-a="">Follow along: <span class="db">SQL queries</span></h2>
-<div class="cols"><div class="rules"><div data-a="" style="--i:3"><h3 class="git">1. Connect</h3><p>Use the connection details shared by the instructor. Everyone works with the same users table.</p></div><div data-a="" style="--i:4"><h3 class="git">2. Read and compare</h3><p>Find users in Cairo. Sort names alphabetically. Then count users in each city.</p></div><div data-a="" style="--i:5"><h3 class="git">3. Watch the data change</h3><p>Follow the instructor’s INSERT, UPDATE and DELETE demo. Finish with ROLLBACK to restore the challenge data.</p></div></div><div class="term" data-a="" style="--i:4"><div class="term-bar"><i></i><i></i><i></i><span>queries/pair01.sql</span></div><pre><span class="c">-- Users in Cairo, sorted by name</span>
-<span class="k">SELECT</span> id, name, city
-<span class="k">FROM</span> users
-<span class="k">WHERE</span> city = <span class="s">'Cairo'</span>
-<span class="k">ORDER BY</span> name;
-
-<span class="c">-- Save each query with a comment</span></pre></div></div><p class="session-note" data-a="" style="--i:7">Follow the instructor’s queries, then solve the challenge in pairs. There is one shared table: public.users.</p>
-  </div>
-</section>
-
-<section class="slide" aria-label="Slide 26: Pair challenge: find the 67">
+<section class="slide" aria-label="Slide 24: Pair challenge: find the 67">
   <div class="wrap">
     <h2 data-a="">Pair challenge: <span class="git">find the 67</span></h2>
     <div class="cols">
@@ -631,7 +592,7 @@ obj/</span></pre></div></div>
         <p class="challenge-detail" data-a="" style="--i:4">Two people. One query.<br>First verified answer wins.</p>
       </div>
       <div class="rules">
-        <div data-a="" style="--i:3"><h3 class="db">Your task</h3><p>How many Backend members live in Cairo, are available on Saturday and have attended at least three sessions?</p></div>
+        <div data-a="" style="--i:3"><h3 class="db">Your task</h3><p>How many Backend members live in Some place, are available on some day and have attended some sessions?</p></div>
         <div data-a="" style="--i:4"><h3 class="git">Your result</h3><p>Use <code>public.users</code>. Your query must return one row with one number: 67.</p></div>
         <div data-a="" style="--i:5"><h3 class="db">Your team</h3><p>Work in pairs. Show the instructor your query and result, and explain how it answers the question.</p></div>
       </div>
@@ -640,7 +601,7 @@ obj/</span></pre></div></div>
   </div>
 </section>
 
-<section class="slide" aria-label="Slide 27: Submit SQL through a pull request">
+<section class="slide" aria-label="Slide 25: Submit SQL through a pull request">
   <div class="wrap">
     <h2 data-a="">Your pair’s SQL, <span class="git">your PR</span></h2>
 <div class="cols"><div class="term" data-a="" style="--i:2"><div class="term-bar"><i></i><i></i><i></i><span>from the team exercise repository</span></div><pre><span class="p">$</span> git clone &lt;repo-url&gt;
@@ -654,20 +615,20 @@ obj/</span></pre></div></div>
   </div>
 </section>
 
-<section class="slide" aria-label="Slide 28: Recap">
+<section class="slide" aria-label="Slide 26: Recap">
   <div class="wrap">
     <h2 data-a="">Recap</h2>
     <ul class="recap">
       <li data-a="" style="--i:1"><b class="git">Git</b><p>Records committed snapshots locally. Branches, merge, stash and rebase help organize work.</p></li>
       <li data-a="" style="--i:2"><b class="git">GitHub</b><p>Hosts it online. Branches and pull requests let a team build together safely.</p></li>
       <li data-a="" style="--i:3"><b class="db">Database</b><p>Organizes data for queries. Relational tables use keys; NoSQL offers several other data models.</p></li>
-      <li data-a="" style="--i:4"><b>Together</b><p>SQL and migrations in Git, review through PRs, configured automation, and credentials kept out.</p></li>
+      <li data-a="" style="--i:4"><b>SQL</b><p>Filter rows with conditions and summarize values with COUNT, SUM, AVG, MIN and MAX.</p></li>
     </ul>
     <p class="try lead" data-a="" style="--i:6">We followed along together, then used Git and SQL in one final task in pairs.</p>
   </div>
 </section>
 
-<section class="slide committee-cover" aria-label="Slide 29: Thank you">
+<section class="slide committee-cover" aria-label="Slide 27: Thank you">
   <div class="wrap">
     <div class="logo-lockup committee-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS’ POWERS UP</small></span></div>
     <p class="committee-kicker" data-a="" style="--i:1">NUSU · TECHNICAL COMMITTEE</p>
@@ -678,7 +639,7 @@ obj/</span></pre></div></div>
 </section>
 
 <div class="brand" aria-hidden="true"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU</span></div>
-<div class="counter" aria-live="polite"><b id="cur">15</b> / <span id="tot">29</span></div>
+<div class="counter" aria-live="polite"><b id="cur">24</b> / <span id="tot">27</span></div>
 <div class="progress" id="bar"></div>
 </div>
 
@@ -686,6 +647,20 @@ obj/</span></pre></div></div>
 
 
 <audio class="audio-output" style="display: none;"></audio><div id="volume-booster-visusalizer">
+                    <div class="sound">
+                        <div class="sound-icon"></div>
+                        <div class="sound-wave sound-wave_one"></div>
+                        <div class="sound-wave sound-wave_two"></div>
+                        <div class="sound-wave sound-wave_three"></div>
+                    </div>
+                    <div class="segments-box">
+                        <div data-range="1-20" class="segment"><span></span></div>
+                        <div data-range="21-40" class="segment"><span></span></div>
+                        <div data-range="41-60" class="segment"><span></span></div>
+                        <div data-range="61-80" class="segment"><span></span></div>
+                        <div data-range="81-100" class="segment"><span></span></div>
+                    </div>
+                </div><auto-scroll></auto-scroll><audio class="audio-output" style="display: none;"></audio><div id="volume-booster-visusalizer">
                     <div class="sound">
                         <div class="sound-icon"></div>
                         <div class="sound-wave sound-wave_one"></div>
