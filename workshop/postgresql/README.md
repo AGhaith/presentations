@@ -30,3 +30,7 @@ There are no pair accounts, extra schemas, extra tables or additional setup scri
 For live INSERT, UPDATE and DELETE demonstrations, use a transaction and finish with `ROLLBACK;` so the challenge data remains unchanged. The seeded IDs are 1–1000, so use an unused ID such as 1001 for a demonstration insert.
 
 The scripts create and insert data without dropping existing tables. Run them once in the intended empty workshop database; they are not reset scripts.
+
+## Presentation recap
+
+Open **03-recap.sql** in Beekeeper Studio after setup. It recaps database basics, SELECT, WHERE/AND/OR, CRUD, keys and relationships, aggregate functions, SQL vs NoSQL, and the challenge/submission workflow. Run SELECT examples separately and the complete BEGIN-to-ROLLBACK CRUD block together; its changes are undone. The relationship example is commented out so the kit still uses only `public.users`.
