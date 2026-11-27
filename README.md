@@ -36,13 +36,12 @@ decks/
   nusu-logo.svg       Logo used by .logo-lockup.
   fonts/              Self-hosted woff2 (latin + latin-ext) and fonts.css: Anton, Poppins, JetBrains Mono
                       (decks), Schibsted Grotesk (menu and editor UI). Loaded by every deck, index.html and kit.css.
-  github-databases.html     Week 1 · Session 1, 27 slides
-  apis-aspnet.html          Week 1 · Session 2, 13 slides
+  git-github.html           Week 1 · Session 1, 16 slides
+  databases.html            Week 1 · Session 2, 18 slides
+  apis-aspnet.html          Week 1 · Session 3, 13 slides
   oop-interfaces.html       Week 2 · Session 1, 8 slides
   efcore-architecture.html  Week 2 · Session 2, 8 slides
 ```
-
-Git: the repo is initialised with everything staged but has **no commits yet**.
 
 ## How a deck works
 
@@ -103,7 +102,7 @@ State and saving:
 - Entrance: put `data-a` on a block plus `style="--i:N"` for its stagger order. `.is-active [data-a]` runs the entrance.
 - Layout: `.cols` (2 columns), `.vs` + `.vs-mid` (split with a divider), `.steps`, `.terms` (3-column term grids), `.rules`, `.why`, `.stack`, `.recap`.
 - Code: `.term` > `.term-bar` + `pre`. Syntax classes `.k` keyword, `.s` string, `.c` comment, `.p` prompt, `.n` name. `pre.type` with `<span style="--i:N">` lines gives a typing effect. `.cursor` is the blinking caret.
-- Data: `.table-wrap` > `table`. A `tr.hit` row pulses while the other rows dim; to turn the dimming off, add a deck-local rule like the `.sync`/`.calm` ones in `github-databases.html`.
+- Data: `.table-wrap` > `table`. A `tr.hit` row pulses while the other rows dim; to turn the dimming off, use a deck-local rule like the one in `databases.html`.
 - Diagrams: `svg.graph`. Paths use `pathLength="1"` and `--d` for their draw delay. `circle.ring` ripples, `.packet` travels along a path with `animateMotion`.
 - Misc: `.pr` (pull-request mock), `.verb` (`.post`/`.put`/`.del` HTTP or SQL verb chips), `.pill`, `.defn`, `.logo-lockup`, `.git`/`.db` colour classes.
 - Edit mode freezes looping effects (see the `.kit-edit` rules in `nusu.css`).
@@ -111,7 +110,7 @@ State and saving:
 
 ## Conventions (follow these)
 
-1. **Shared vs deck-local.** `nusu.css`, `deck.js`, `kit.js` and `kit.css` are used by all 4 decks. Put deck-specific styles in the deck's own `<style>` and deck-specific scripts after `deck.js`. Change shared files only when the change has to apply everywhere, then check every deck.
+1. **Shared vs deck-local.** `nusu.css`, `deck.js`, `kit.js` and `kit.css` are used by every deck. Put deck-specific styles in the deck's own `<style>` and deck-specific scripts after `deck.js`. Change shared files only when the change has to apply everywhere, then check every deck.
 2. **Bump `<meta name="deck-version">`** whenever you change a deck's source by hand. The localStorage snapshot is tied to that version; without a bump, a stale snapshot from the browser can be loaded over your edit and then autosaved back into the file.
 3. **Close the deck tab (or leave edit mode untouched) while editing a deck file by hand.** An open tab with `serve.py` running autosaves its DOM over the file on the next edit.
 4. When you add, remove or reorder slides, update the `slides:` count in `decks/list.js`, the `#tot` text, and the `aria-label="Slide N: Title"` numbering.
@@ -125,7 +124,7 @@ State and saving:
 - **Desktop/projector only.** There is no mobile layout, because the stage scales.
 - **Never use a sparkle, stars or "AI magic" icon.** Use a meaningful icon or none.
 - Motion: fast exponential ease-out (`--ease`) for entrances, `--ease-io` for big moves. Choreograph one moment per slide rather than scattering effects. Every looping effect must stop in `.kit-edit`, and everything must respect `prefers-reduced-motion` (`nusu.css` has the global rule).
-- `github-databases.html` has the newest entrance choreography: headings "surface" (clip and rise while their letter spacing settles), panels "unfold" top to bottom, and other blocks "settle" (fade and rise 14px). The slide change itself is a quiet fade plus a 0.985 scale. Reuse that style when polishing the other decks.
+- `git-github.html` and `databases.html` have the newest entrance choreography: headings "surface" (clip and rise while their letter spacing settles), panels "unfold" top to bottom, and other blocks "settle" (fade and rise 14px). The slide change itself is a quiet fade plus a 0.985 scale. Reuse that style when polishing the other decks.
 
 ## Verify before calling a change done
 
@@ -145,10 +144,11 @@ Then look at every changed slide in a screenshot, both settled and mid-entrance 
 
 ## Known state and nits
 
-- The first deck uses a live follow-along for Git and GitHub, a catch-up checkpoint and break, then database explanation and SQL examples. One paired challenge at the end finds exactly 67 matching members, then submits the SQL through a PR. Stash and rebase stay in the main flow; forks are a brief optional note.
+- Session 1 uses a live Git and GitHub walkthrough and ends with a checkpoint. Session 2 introduces database concepts, connects to the shared PostgreSQL workshop database, and ends with a paired challenge. The query counts exactly 67 matching members and pairs submit it through a pull request.
+- Session 2 shows how an app can store an uploaded file in a bucket and keep the object key in PostgreSQL. The example uses the S3-compatible APIs of [MinIO](https://github.com/minio/minio) and [Cloudflare R2](https://developers.cloudflare.com/r2/get-started/s3/).
 - A period right after an inline `code` chip looks slightly detached. That is the chip padding from shared `nusu.css`, not a typo.
 - Saved files contain whatever counter text was showing at save time (for example `<b id="cur">03</b>`). `show()` overwrites it on load, so it is harmless.
 
-## PostgreSQL workshop kit
+## PostgreSQL workshop handouts
 
-[workshop/postgresql/README.md](workshop/postgresql/README.md) explains the one-table database setup. Run 01-schema.sql and 02-seed.sql in Beekeeper Studio to create and populate public.users with 1,000 members. The paired challenge returns exactly 67 matching records.
+Use the PostgreSQL connection provided by the instructor to access the shared `public.users` table. The paired challenge returns exactly 67 matching members. The workshop handouts cover [PostgreSQL data types](workshop/postgresql/postgresql_simple_data_types.pdf) and [practice tasks](workshop/postgresql/tasks_practice.pdf).

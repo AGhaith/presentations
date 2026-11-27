@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-version" content="36">
+<title>Databases</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="nusu.css">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js" defer=""></script>
+<style>
+  .session-label { margin-bottom: 12px; color: var(--muted); font-size: 24px; font-weight: 600; }
+  .session-note { margin-top: 30px; max-width: none; padding-top: 20px; border-top: 1px solid var(--line); }
+  .session-note strong { color: var(--fg); }
+  .verb.post { background: var(--db); }
+  /* Keep query results readable while matching rows retain their highlight. */
+  .is-active tr:not(.hit) td { animation: none; }
+  .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 32px; }
+  .quad > * { min-width: 0; }
+  .qlbl { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; color: var(--fg); }
+  .qlbl .verb { min-width: 76px; }
+  .quad pre { padding: 14px 18px; }
+  .qwarn { margin-top: 26px; max-width: none; }
+  .qwarn b { color: var(--red); font-weight: 600; }
+  .er { width: 100%; overflow: visible; }
+  .er rect { fill: #0a1f3a; stroke: var(--panel-line); stroke-width: 1.5; }
+  .er rect.er-head { fill: var(--navy); }
+  .er text { fill: var(--muted); }
+  .er .er-t { font: 600 17px var(--body); fill: var(--db); }
+  .er .er-pk { fill: var(--fg); }
+  .scaling .lead { max-width: none; margin-bottom: 32px; }
+  .server-row { display: flex; gap: 14px; margin: 24px 0; }
+  .server-card { flex: 1; padding: 18px 16px; border: 1px solid var(--panel-line); border-radius: 12px; background: var(--bg-2); text-align: center; }
+  .server-card b { display: block; color: var(--db); }
+  .server-card span { color: var(--fg); font-size: 24px; }
+  /* quiet slide change: the old slide fades back, then each block arrives on its own terms */
+  .slide { transform: scale(.985); filter: none; transition: opacity .35s ease, transform .5s var(--ease), visibility 0s .5s; }
+  .slide.is-past { transform: scale(.985); }
+  .slide.is-active { transform: none; filter: none; transition: opacity .3s ease .12s, transform .6s var(--ease) .12s, visibility 0s; }
+  .is-active [data-a]:where(:not(.pr)) { animation: settle .8s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 70ms + 260ms); }
+  @keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+  /* headings surface from behind their own baseline and their tracking settles */
+  .is-active :where(h1, h2)[data-a] { animation-name: surface; animation-duration: 1s; }
+  @keyframes surface { from { clip-path: inset(100% -.2em -.2em -.2em); transform: translateY(.35em); letter-spacing: .05em; } to { clip-path: inset(-.2em); } }
+  /* panels unfold top to bottom */
+  .is-active :where(.term, .table-wrap, .stack, .defn)[data-a] { animation-name: unfold; animation-duration: .9s; }
+  @keyframes unfold { from { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(8px); opacity: .4; } to { clip-path: inset(0 round 12px); } }
+
+  /* Committee opener and closer: live type and the existing NUSU vector mark. */
+  .committee-cover .wrap { position: relative; height: 840px; }
+  .committee-cover .committee-lockup { position: absolute; left: 0; top: 0; margin: 0; gap: 22px; font-size: 26px; line-height: 1.3; letter-spacing: .035em; }
+  .committee-cover .committee-lockup svg { width: 76px; }
+  .committee-lockup small { display: block; margin-top: 9px; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: .045em; }
+  .committee-cover .committee-kicker { position: absolute; left: 0; top: 230px; color: var(--git); font-size: 28px; font-weight: 600; letter-spacing: .035em; }
+  .committee-kicker::after { content: ""; display: block; width: 110px; height: 3px; margin-top: 26px; background: var(--git); transform-origin: left; }
+  .committee-cover h1 { position: absolute; left: 0; top: 335px; width: 1000px; font-size: 156px; line-height: 1.04; text-wrap: initial; }
+  .committee-cover .committee-tagline { position: absolute; left: 0; top: 710px; font-size: 38px; color: var(--muted); }
+  .committee-cover .committee-mark { position: absolute; right: 0; top: 140px; width: 500px; margin: 0; display: block; }
+  .committee-cover .committee-mark svg { display: block; width: 100%; height: auto; }
+  .committee-cover.is-active .committee-mark[data-a] { animation-name: committee-reveal; animation-duration: 1.4s; }
+  .committee-cover.is-active .committee-mark svg { animation: committee-drift 7s var(--ease-io) 1.6s infinite alternate; }
+  .committee-cover.is-active .committee-kicker::after { animation: committee-rule 1s var(--ease) .5s backwards; }
+  @keyframes committee-reveal { from { opacity: 0; clip-path: inset(100% 0 0); transform: translateY(28px); } to { clip-path: inset(0); } }
+  @keyframes committee-drift { to { transform: translateY(-10px); } }
+  @keyframes committee-rule { from { transform: scaleX(0); } }
+  .kit-edit .committee-cover .committee-mark svg { animation: none !important; }
+  .challenge-number { font: 400 280px/.95 var(--display); color: var(--git); margin-bottom: 24px; }
+  .challenge-detail { margin-top: 26px; font-size: 32px; }
+</style>
+</head>
+<body>
+<div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stage">
+
+<section class="slide committee-cover" aria-label="Slide 1: Technical Committee">
+  <div class="wrap">
+    <div class="logo-lockup committee-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS’ POWERS UP</small></span></div>
+    <p class="committee-kicker" data-a="" style="--i:1">TECHNICAL COMMITTEE · SESSION 02</p>
+    <h1 data-a="" style="--i:2">Technical<br>Committee</h1>
+    <p class="committee-tagline" data-a="" style="--i:4">Getting your hands dirty isn't easy</p>
+    <div class="logo-lockup committee-mark" data-a="" style="--i:3"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg></div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 2: Title">
+  <div class="wrap">
+    <div class="logo-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION</span></div>
+    <p class="session-label" data-a="" style="--i:1">Week 1 · Session 2</p>
+    <h1 data-a="" style="--i:2"><span class="db">Databases</span></h1>
+    <p class="title-sub lead" data-a="" style="--i:4">Query PostgreSQL and solve a member data challenge in pairs.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 3: Before databases">
+  <div class="wrap">
+    <h2 data-a="">Before databases: <span class="db">files everywhere</span></h2>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>students.csv</span></div>
+<pre class="type"><span style="--i:0"><span class="c">name,email,city</span></span><span style="--i:1">Sara Ali,sara@mail.com,Cairo</span><span style="--i:2">Omar Nabil,omar@mail,Alex</span><span style="--i:3"><span class="k">sara ali,sara@mail.com,cairo</span></span><span style="--i:4">Lina Fawzy,<span class="k">,</span>Cairo</span><span style="--i:5">Youssef Adel,youssef@mail.com,<span class="k">Gizaa</span></span></pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3>Copies of the same thing</h3><p>Sara appears twice. Database constraints can enforce rules such as unique email addresses.</p></div>
+        <div data-a="" style="--i:4"><h3>Validation is our job</h3><p>Our application must reject missing values and inconsistent data.</p></div>
+        <div data-a="" style="--i:5"><h3>Concurrent edits</h3><p>Without coordination, simultaneous saves can overwrite each other.</p></div>
+        <div data-a="" style="--i:6"><h3>Searching takes work</h3><p>A simple CSV lookup may scan the file. Databases offer indexes to speed suitable searches.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 4: SQL vs NoSQL">
+  <div class="wrap">
+    <h2 data-a="">Two ways to store data</h2>
+    <div class="vs">
+      <div>
+        <h3 class="db">SQL</h3>
+        <p>Relational tables with defined columns and constraints. A strong fit for structured data and relationships.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>query.sql</span></div>
+<pre><span class="k">SELECT</span> name, email
+<span class="k">FROM</span>   users
+<span class="k">WHERE</span>  city = <span class="s">'Cairo'</span>;<i class="cursor"></i></pre>
+        </div>
+        <p class="eg">Examples: <b>PostgreSQL</b>, <b>MySQL</b>, <b>SQLite</b></p>
+      </div>
+      <div class="vs-mid"></div>
+      <div>
+        <h3 class="git">NoSQL</h3>
+        <p>Non-relational models include documents, key-value stores and graphs. This example shows a document database.</p>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>users collection</span></div>
+<pre>{
+  <span class="s">"name"</span>: <span class="s">"Sara Ali"</span>,
+  <span class="s">"city"</span>: <span class="s">"Cairo"</span>,
+  <span class="s">"skills"</span>: [<span class="s">"git"</span>, <span class="s">"sql"</span>]
+}</pre>
+        </div>
+        <p class="eg">Document example: <b>MongoDB</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 5: What is a database">
+  <div class="wrap">
+    <h2 data-a=""><span class="db">Organized data</span><br>you can query</h2>
+    <div class="table-wrap" data-a="" style="--i:2">
+      <table>
+        <caption>table: users &nbsp;<span class="q">WHERE city = 'Cairo'</span><i class="cursor"></i></caption>
+        <thead><tr><th>id</th><th>name</th><th>email</th><th>city</th><th>joined</th></tr></thead>
+        <tbody>
+          <tr class="hit" style="--i:0"><td>1</td><td>Sara Ali</td><td>sara@mail.com</td><td>Cairo</td><td>2026-01-14</td></tr>
+          <tr style="--i:1"><td>2</td><td>Omar Nabil</td><td>omar@mail.com</td><td>Alexandria</td><td>2026-03-02</td></tr>
+          <tr class="hit" style="--i:2"><td>3</td><td>Lina Fawzy</td><td>lina@mail.com</td><td>Cairo</td><td>2026-05-21</td></tr>
+          <tr style="--i:3"><td>4</td><td>Youssef Adel</td><td>youssef@mail.com</td><td>Giza</td><td>2026-08-09</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="terms">
+      <div data-a="" style="--i:6"><b>table</b><p>One kind of thing, like users or registrations.</p></div>
+      <div data-a="" style="--i:7"><b>row</b><p>One item: a single user.</p></div>
+      <div data-a="" style="--i:8"><b>column</b><p>One detail about every item: name, email, city.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 6: Connect to PostgreSQL">
+  <div class="wrap">
+    <h2 data-a="">Open the <span class="db">workshop database</span></h2>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>Beekeeper Studio</span></div>
+<pre><span class="k">SELECT COUNT</span>(*) <span class="k">AS</span> members
+<span class="k">FROM</span> public.users;
+
+<span class="c">-- Expected: 1000</span></pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="db">Connect</h3><p>Open Beekeeper Studio and use the PostgreSQL connection provided by the instructor.</p></div>
+        <div data-a="" style="--i:4"><h3 class="db">Find the table</h3><p>Open <code>public.users</code>. Each row represents one fictional committee member.</p></div>
+        <div data-a="" style="--i:5"><h3 class="db">Check your connection</h3><p>Run the query. You should see one result with a member count of 1,000.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 7: SQL in four verbs">
+  <div class="wrap">
+    <h2 data-a="">SQL: <span class="db">four things you do to data</span></h2>
+    <div class="quad">
+      <div data-a="" style="--i:2">
+        <p class="qlbl"><span class="verb post">Create</span> add a row</p>
+        <div class="term"><pre><span class="k">INSERT INTO</span> public.users (id, name, city)
+<span class="k">VALUES</span> (<span class="n">1001</span>, <span class="s">'Mona Said'</span>, <span class="s">'Cairo'</span>);</pre></div>
+      </div>
+      <div data-a="" style="--i:3">
+        <p class="qlbl"><span class="verb">Read</span> get rows back</p>
+        <div class="term"><pre><span class="k">SELECT</span> name, email
+<span class="k">FROM</span>   public.users
+<span class="k">WHERE</span>  city = <span class="s">'Cairo'</span>;</pre></div>
+      </div>
+      <div data-a="" style="--i:4">
+        <p class="qlbl"><span class="verb put">Update</span> change a row</p>
+        <div class="term"><pre><span class="k">UPDATE</span> public.users
+<span class="k">SET</span>    city = <span class="s">'Giza'</span>
+<span class="k">WHERE</span>  id = <span class="n">2</span>;</pre></div>
+      </div>
+      <div data-a="" style="--i:5">
+        <p class="qlbl"><span class="verb del">Delete</span> remove a row</p>
+        <div class="term"><pre><span class="k">DELETE FROM</span> public.users
+<span class="k">WHERE</span>  id = <span class="n">4</span>;</pre></div>
+      </div>
+    </div>
+    <p class="qwarn" data-a="" style="--i:7"><b>Check your <code>WHERE</code>.</b> Without it, UPDATE and DELETE affect every row. Use BEGIN and ROLLBACK for the demo to restore the shared data.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 8: Filtering with multiple conditions">
+  <div class="wrap">
+    <h2 data-a="">WHERE, <span class="db">AND &amp; OR</span></h2>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>multiple-filters.sql</span></div>
+<pre><span class="k">SELECT</span> name, city, sessions_attended
+<span class="k">FROM</span> public.users
+<span class="k">WHERE</span> city = <span class="s">'Giza'</span>
+  <span class="k">AND</span> track = <span class="s">'Design'</span>
+  <span class="k">AND</span> sessions_attended &gt;= <span class="n">2</span>;</pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="db">WHERE selects rows</h3><p>A condition keeps the rows that match. Text values go inside single quotes.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">AND requires every condition</h3><p>Here, the city, track and attendance must all match. The operator &gt;= means greater than or equal to.</p></div>
+        <div data-a="" style="--i:5"><h3 class="db">OR allows either condition</h3><p>Use OR when either choice can match. Use parentheses when mixing AND and OR.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">Follow along with this example first. Change one condition and compare the result count.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 9: Relations">
+  <div class="wrap">
+    <h2 data-a="">Relations: <span class="db">tables that point</span></h2>
+    <div class="cols">
+      <div class="stack" data-a="" style="--i:2">
+        <svg class="graph er" viewBox="0 0 560 190">
+          <rect x="2" y="2" width="200" height="146" rx="10"></rect>
+          <rect x="2" y="2" width="200" height="38" rx="10" class="er-head"></rect>
+          <text x="20" y="27" class="er-t" style="--d:.2s">users</text>
+          <text x="20" y="70" style="--d:.3s"><tspan class="er-pk">id</tspan>  PK</text>
+          <text x="20" y="102" style="--d:.35s">name</text>
+          <text x="20" y="134" style="--d:.4s">city</text>
+          <rect x="356" y="2" width="200" height="182" rx="10"></rect>
+          <rect x="356" y="2" width="200" height="38" rx="10" class="er-head"></rect>
+          <text x="374" y="27" class="er-t" style="--d:.5s">registrations</text>
+          <text x="374" y="70" style="--d:.6s">id  PK</text>
+          <text x="374" y="102" style="--d:.65s"><tspan class="er-pk">user_id</tspan>  FK</text>
+          <text x="374" y="134" style="--d:.7s">event</text>
+          <text x="374" y="166" style="--d:.75s">status</text>
+          <path pathLength="1" stroke="var(--git)" d="M202 65 C280 65 280 97 356 97" style="--d:1s"></path>
+          <circle cx="202" cy="65" r="6" fill="var(--git)" style="--d:1s"></circle>
+          <circle cx="356" cy="97" r="6" fill="var(--git)" style="--d:1.6s"></circle>
+          <text x="218" y="55" style="--d:1.4s">1</text>
+          <text x="340" y="122" text-anchor="end" style="--d:1.7s">many</text>
+          <circle class="packet" r="4" fill="#fff"><animateMotion dur="2.4s" begin="2s" repeatCount="indefinite" path="M202 65 C280 65 280 97 356 97"></animateMotion></circle>
+        </svg>
+        <div class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>schema.sql</span></div>
+<pre><span class="k">CREATE TABLE</span> registrations (
+  id      <span class="k">INTEGER PRIMARY KEY</span>,
+  user_id <span class="k">INTEGER NOT NULL REFERENCES</span> users(id),
+  event   <span class="k">TEXT NOT NULL</span>,
+  status  <span class="k">TEXT NOT NULL</span>
+);</pre>
+        </div>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">Primary key</h3><p>A unique, non-null identifier for each row, usually <code>id</code>.</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">Foreign key</h3><p>A column that stores another table's primary key. <code>user_id</code> identifies who registered.</p></div>
+        <div data-a="" style="--i:5"><h3>One to many</h3><p>One user can have many registrations. Each registration belongs to one user.</p></div>
+        <div data-a="" style="--i:6"><h3>Many to many</h3><p>With a separate events table, registrations can link users and events through <code>user_id</code> and <code>event_id</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 10: Aggregate functions">
+  <div class="wrap">
+    <h2 data-a=""><span class="db">Aggregate functions</span></h2>
+    <p class="lead" data-a="" style="--i:1">Summarize many rows in one result.</p>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>summary.sql</span></div>
+<pre><span class="k">SELECT</span>
+  <span class="k">COUNT</span>(*) <span class="k">AS</span> members,
+  <span class="k">SUM</span>(sessions_attended) <span class="k">AS</span> total_sessions,
+  <span class="k">AVG</span>(sessions_attended) <span class="k">AS</span> average_sessions,
+  <span class="k">MIN</span>(sessions_attended) <span class="k">AS</span> fewest_sessions,
+  <span class="k">MAX</span>(sessions_attended) <span class="k">AS</span> most_sessions
+<span class="k">FROM</span> public.users;</pre>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="git">COUNT</h3><p><code>COUNT(*)</code> counts rows. <code>COUNT(email)</code> counts rows with a non-NULL email.</p></div>
+        <div data-a="" style="--i:4"><h3 class="db">SUM &amp; AVG</h3><p>Add numeric values, or calculate their average. Here we summarize session attendance.</p></div>
+        <div data-a="" style="--i:5"><h3 class="git">MIN &amp; MAX</h3><p>Find the smallest and largest values. They also work with dates, such as the earliest and latest join date.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">SUM, AVG, MIN and MAX ignore NULL values. Use WHERE before aggregation to summarize only matching rows.</p>
+  </div>
+</section>
+
+<section class="slide scaling" aria-label="Slide 11: Vertical and horizontal scaling">
+  <div class="wrap">
+    <h2 data-a="">Scaling a <span class="db">database</span></h2>
+    <p class="lead" data-a="" style="--i:1">More members, more requests. How do we add capacity?</p>
+    <div class="cols">
+      <div class="defn" data-a="" style="--i:2">
+        <h3 class="big db">Vertical scaling</h3>
+        <p>Scale up by giving one server more CPU, memory or faster storage.</p>
+        <div class="server-row">
+          <div class="server-card"><b>One database server</b><span>4 → 16 CPU cores</span></div>
+        </div>
+        <p>The app can keep using the same single-server design. Capacity is limited by what one machine can provide.</p>
+      </div>
+      <div class="defn" data-a="" style="--i:3">
+        <h3 class="big db">Horizontal scaling</h3>
+        <p>Scale out by adding servers and spreading database work across them.</p>
+        <div class="server-row">
+          <div class="server-card"><b>Server A</b><span>4 cores</span></div>
+          <div class="server-card"><b>Server B</b><span>4 cores</span></div>
+          <div class="server-card"><b>Server C</b><span>4 cores</span></div>
+        </div>
+        <p>The system needs a way to route requests and decide what data each server stores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide scaling" aria-label="Slide 12: Sharding and replicas">
+  <div class="wrap">
+    <h2 data-a="">Sharding <span class="db">vs. replicas</span></h2>
+    <p class="lead" data-a="" style="--i:1">When we add servers, which member rows should each one store?</p>
+    <div class="cols">
+      <div class="defn" data-a="" style="--i:2">
+        <h3 class="big db">Sharding</h3>
+        <p>Split rows by a shard key such as member ID. Each shard owns a different subset.</p>
+        <div class="server-row">
+          <div class="server-card"><b>Shard A</b><span>IDs 1–500</span></div>
+          <div class="server-card"><b>Shard B</b><span>IDs 501–1,000</span></div>
+        </div>
+        <p>Writes can spread across shards. Counting all members requires results from both shards.</p>
+      </div>
+      <div class="defn" data-a="" style="--i:3">
+        <h3 class="big db">Replicas</h3>
+        <p>Keep copies of the same rows. The primary accepts writes and sends changes to the replica.</p>
+        <div class="server-row">
+          <div class="server-card"><b>Primary</b><span>IDs 1–1,000</span></div>
+          <div class="server-card"><b>Read replica</b><span>IDs 1–1,000</span></div>
+        </div>
+        <p>Replicas can serve read traffic. A replica may briefly lag behind the primary.</p>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:5">Both can work together. Each shard can have its own replica.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 13: Buckets and object keys">
+  <div class="wrap">
+    <h2 data-a="">Buckets &amp; <span class="db">object keys</span></h2>
+    <p class="lead" data-a="" style="--i:1">Where does a member’s profile photo go?</p>
+    <div class="cols">
+      <div class="term" data-a="" style="--i:2">
+        <div class="term-bar"><i></i><i></i><i></i><span>Object storage</span></div>
+<pre><span class="k">Bucket</span>  committee-uploads
+<span class="k">Key</span>     members/42/avatar.png
+<span class="k">Object</span>  PNG data + content type</pre>
+      </div>
+      <div class="term" data-a="" style="--i:3">
+        <div class="term-bar"><i></i><i></i><i></i><span>PostgreSQL member record</span></div>
+<pre><span class="k">id</span>          42
+<span class="k">name</span>        Mona Said
+<span class="k">avatar_key</span>  members/42/avatar.png</pre>
+      </div>
+    </div>
+    <div class="terms">
+      <div data-a="" style="--i:4"><b>Bucket</b><p>A named container for objects.</p></div>
+      <div data-a="" style="--i:5"><b>Object</b><p>The stored file data and its metadata.</p></div>
+      <div data-a="" style="--i:6"><b>Key</b><p>The full name used to find an object in its bucket.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 14: MinIO and Cloudflare R2">
+  <div class="wrap">
+    <h2 data-a="">MinIO &amp; <span class="db">Cloudflare R2</span></h2>
+    <p class="lead" data-a="" style="--i:1">Both support S3-compatible object uploads and downloads.</p>
+    <div class="cols">
+      <div class="defn" data-a="" style="--i:2">
+        <div class="big git">MinIO</div>
+        <p>You run MinIO on infrastructure you manage. Your app sends requests to that deployment’s S3 endpoint.</p>
+      </div>
+      <div class="defn" data-a="" style="--i:3">
+        <div class="big db">Cloudflare R2</div>
+        <p>Cloudflare runs the storage. You create an R2 bucket and configure your app with the account’s S3 endpoint.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div data-a="" style="--i:4"><b>Upload</b><p>The app sends the photo to the bucket with <code>PutObject</code>.</p></div>
+      <div data-a="" style="--i:5"><b>Save the key</b><p>The app records the object key in PostgreSQL after upload succeeds.</p></div>
+      <div data-a="" style="--i:6"><b>Read</b><p>The app loads the key from PostgreSQL and fetches the photo with <code>GetObject</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 15: Pair challenge: find the 67">
+  <div class="wrap">
+    <h2 data-a="">Pair challenge: <span class="git">find the 67</span></h2>
+    <div class="cols">
+      <div>
+        <div class="big challenge-number" data-a="" style="--i:2">67</div>
+        <p class="lead" data-a="" style="--i:3">one number in the result</p>
+        <p class="challenge-detail" data-a="" style="--i:4">Two people. One query.</p>
+      </div>
+      <div class="rules">
+        <div data-a="" style="--i:3"><h3 class="db">Your task</h3><p>How many Backend members live in Cairo, are available on Saturday and have attended at least three sessions?</p></div>
+        <div data-a="" style="--i:4"><h3 class="git">Your result</h3><p>Use <code>public.users</code>. Your query must return one row with one number: 67.</p></div>
+        <div data-a="" style="--i:5"><h3 class="db">Your team</h3><p>Work in pairs. Show the instructor your query and result, and explain how it answers the question.</p></div>
+      </div>
+    </div>
+    <p class="session-note" data-a="" style="--i:7">The first pair with a verified correct query wins.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 16: Submit SQL through a pull request">
+  <div class="wrap">
+    <h2 data-a="">Your pair’s SQL, <span class="git">your PR</span></h2>
+<div class="cols"><div class="term" data-a="" style="--i:2"><div class="term-bar"><i></i><i></i><i></i><span>from the team exercise repository</span></div><pre><span class="p">$</span> git clone &lt;repo-url&gt;
+<span class="p">$</span> cd committee-sql
+<span class="p">$</span> git branch pair01
+<span class="p">$</span> git checkout pair01
+<span class="c"># Save queries/pair01.sql</span>
+<span class="p">$</span> git add queries/pair01.sql
+<span class="p">$</span> git commit -m <span class="s">"Add my SQL queries"</span>
+<span class="p">$</span> git push origin pair01</pre></div><div class="rules"><div data-a="" style="--i:3"><h3 class="git">1. Save the query</h3><p>Clone the team repository, create your pair’s branch and save the challenge query in queries/pair01.sql.</p></div><div data-a="" style="--i:4"><h3 class="git">2. Open your PR</h3><p>Add both names and explain your conditions in a SQL comment. Commit, push and open one PR per pair.</p></div><div data-a="" style="--i:5"><h3 class="git">3. Review another pair</h3><p>Check another pair’s query before the instructor merges approved work. Every pair finishes, even after a winner is announced.</p></div></div></div><p class="session-note" data-a="" style="--i:7">The instructor verifies the race winner first. Submit the same SQL afterward; PR speed does not decide the winner.</p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 17: Recap">
+  <div class="wrap">
+    <h2 data-a="">Recap</h2>
+    <ul class="recap">
+      <li data-a="" style="--i:1"><b class="db">Tables</b><p>Store rows with named columns. Keys identify rows and link related tables.</p></li>
+      <li data-a="" style="--i:2"><b class="db">CRUD</b><p>Use INSERT, SELECT, UPDATE and DELETE to work with rows.</p></li>
+      <li data-a="" style="--i:3"><b class="db">Filters</b><p>Use WHERE with AND or OR to choose which rows match.</p></li>
+      <li data-a="" style="--i:4"><b class="db">Aggregates</b><p>Use COUNT, SUM, AVG, MIN and MAX to summarize matching rows.</p></li>
+      <li data-a="" style="--i:5"><b class="db">Scaling</b><p>Upgrade one server or add more. Shards split rows, and replicas copy them.</p></li>
+      <li data-a="" style="--i:6"><b class="db">Buckets</b><p>Store files as objects and save their keys alongside related records.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide committee-cover" aria-label="Slide 18: Thank you">
+  <div class="wrap">
+    <div class="logo-lockup committee-lockup" data-a="" style="--i:0"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NILE UNIVERSITY<br>STUDENT UNION<small>KEEP THE STUDENTS’ POWERS UP</small></span></div>
+    <p class="committee-kicker" data-a="" style="--i:1">NUSU · TECHNICAL COMMITTEE</p>
+    <h1 data-a="" style="--i:2">Thank<br><span class="git">you</span></h1>
+    <p class="committee-tagline" data-a="" style="--i:4">Keep building. See you next session.</p>
+    <div class="logo-lockup committee-mark" data-a="" style="--i:3"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg></div>
+  </div>
+</section>
+
+<div class="brand" aria-hidden="true"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU</span></div>
+<div class="counter" aria-live="polite"><b id="cur">01</b> / <span id="tot">18</span></div>
+<div class="progress" id="bar"></div>
+</div>
+
+<script src="deck.js"></script>
+</body></html>
