@@ -1,6 +1,14 @@
 // Every deck in this folder. The menu (../index.html) reads this list; add a line per new deck.
 window.DECKS = [
   {
+    file: 'decks/su-money.html',
+    title: 'Where Does the SU Money Go?',
+    session: 'Student Union · 3 minutes',
+    about: 'Student fees, the 60/30/10 split between the SU, clubs and academics, and the PR and PO process behind every purchase.',
+    slides: 5,
+    date: '2026-12-15',
+  },
+  {
     file: 'decks/git-github.html',
     title: 'Git & GitHub',
     session: 'Week 1 · Session 1',

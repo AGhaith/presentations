@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-version" content="3">
+<title>Where does the SU money go?</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="nusu.css">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js" defer=""></script>
+<style>
+  /* Green means money, nothing else. */
+  :root { --money: #3ecf8e; --ink: #04140c; }
+  .progress { background: var(--money); }
+
+  /* Text sits at stage coordinates, so it can line up with the stream. */
+  .slide { padding: 0; overflow: hidden; }
+  .wrap { position: relative; max-width: none; width: 1920px; height: 1080px; }
+  .wrap > * { position: absolute; }
+  .wrap p { max-width: none; }
+  .num { font: 400 130px/1 var(--display); color: var(--fg); white-space: nowrap; }
+  .wrap .money { color: var(--money); }
+  .top { left: 170px; top: 88px; margin: 0; }
+
+  /* The stream: 200px of stroke is the whole budget, so 120px is 60%, 60px is 30% and 20px is 10%. */
+  .flow { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .flow path { fill: none; stroke: var(--money); stroke-width: 5; }
+  .is-active .flow path:not(.drift) { animation: pour var(--t, 1.5s) var(--ease-io) var(--d, 0s) backwards; }
+  @keyframes pour { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+  .flow .drift { stroke: #d3fae5; stroke-width: 2; stroke-dasharray: 160 340; opacity: .5; }
+  .is-active .flow .drift { animation: drift 3.5s linear infinite, appear .8s ease 2s backwards; }
+  .kit-edit .flow .drift, .kit-embed .flow .drift { display: none; }
+  @keyframes drift { from { stroke-dashoffset: 500; } }
+  @keyframes appear { from { opacity: 0; } }
+
+  /* 1: title */
+  .title .logo-lockup { left: 170px; top: 88px; margin: 0; }
+  .title h1 { left: 170px; top: 236px; width: 1400px; font-size: 200px; line-height: 1.04; }
+
+  /* 2: the sum */
+  .sum { left: 170px; top: 270px; display: flex; align-items: baseline; gap: 44px; }
+  .sum .op { color: var(--muted); font-size: 90px; }
+  .sum .total { font-size: 176px; }
+  .sum p:not(.num) { margin-top: 14px; font-size: 30px; }
+
+  /* 3: the split */
+  .pot { left: 170px; top: 516px; font-size: 74px; color: var(--ink); line-height: 88px; }
+  .face { left: 1070px; top: 190px; width: 196px; height: 245px; object-fit: cover; border-radius: 12px; }
+  .share { left: 1310px; width: 490px; }
+  .share .num { font-size: 96px; }
+  .share .amount { margin: 8px 0; font-size: 34px; line-height: 1.25; color: var(--fg); font-weight: 500; }
+  .share p:not(.num):not(.amount) { font-size: 28px; line-height: 1.4; }
+  .share strong { color: var(--fg); font-weight: 600; }
+  .rank { left: 1030px; font-size: 26px; line-height: 32px; }
+
+  /* 4: the process */
+  .process .lead { left: 170px; top: 196px; }
+  .sheet { top: 340px; width: 390px; height: 440px; padding: 40px 36px; border-radius: 8px; background: #eef4fa; box-shadow: 0 28px 50px -18px #000c; }
+  .sheet .num { font-size: 190px; color: #0c2442; }
+  .sheet h3 { margin: 26px 0 8px; color: #0c2442; }
+  .sheet p:not(.num) { font-size: 28px; line-height: 1.35; color: #2b4a6b; }
+  .supplier { left: 1380px; top: 388px; width: 420px; }
+  .supplier h3 { font: 400 64px/1.08 var(--display); text-transform: uppercase; margin: 0 0 30px; }
+  .supplier [lang="ar"] { width: max-content; font: 700 52px/1.5 "Noto Kufi Arabic", sans-serif; color: var(--money); white-space: nowrap; }
+  .supplier p:last-child { margin-top: 8px; font-size: 30px; line-height: 1.35; color: var(--fg); }
+
+  /* 5: close */
+  .close h1 { left: 170px; top: 120px; width: 1500px; font-size: 170px; line-height: 1.04; }
+  .ask { top: 530px; }
+  .ask h3 { font: 400 60px/1.1 var(--display); text-transform: uppercase; margin-bottom: 6px; }
+  .ask p { font-size: 30px; }
+
+  /* quiet slide change, shared with the newer decks */
+  .slide { transform: none; filter: none; transition: opacity .35s ease, visibility 0s .5s; }
+  .slide.is-past { transform: none; }
+  .slide.is-active { filter: none; transition: opacity .3s ease .12s, visibility 0s; }
+  .is-active [data-a] { animation: settle .8s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 70ms + 260ms); }
+  @keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+  .is-active :where(h1, h2)[data-a] { animation-name: surface; animation-duration: 1s; }
+  @keyframes surface { from { clip-path: inset(100% -.2em -.2em -.2em); transform: translateY(.35em); letter-spacing: .05em; } to { clip-path: inset(-.2em); } }
+</style>
+</head>
+<body>
+
+<div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="stage">
+
+<section class="slide title" aria-label="Slide 1: Where does the SU money go?">
+  <svg class="flow" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path pathLength="1" d="M-20 745.0C582 665.0 1203 710.0 1940 640.0" style="--d:0.10s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 750.4C582 732.3 1203 656.6 1940 648.5" style="--d:0.41s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 755.8C582 663.3 1203 739.4 1940 656.9" style="--d:0.71s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 761.2C582 724.3 1203 692.3 1940 665.4" style="--d:0.30s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 766.5C582 661.5 1203 768.8 1940 673.8" style="--d:0.60s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 771.9C582 747.5 1203 696.7 1940 682.3" style="--d:0.19s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 777.3C582 691.1 1203 767.0 1940 690.8" style="--d:0.50s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 782.7C582 770.8 1203 701.1 1940 699.2" style="--d:0.80s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 788.1C582 689.3 1203 796.4 1940 707.7" style="--d:0.39s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 793.5C582 762.8 1203 736.8 1940 716.2" style="--d:0.69s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 798.8C582 718.8 1203 794.6 1940 724.6" style="--d:0.28s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 804.2C582 786.1 1203 741.2 1940 733.1" style="--d:0.59s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 809.6C582 717.1 1203 824.0 1940 741.5" style="--d:0.17s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 815.0C582 778.1 1203 776.9 1940 750.0" style="--d:0.48s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 820.4C582 715.4 1203 853.5 1940 758.5" style="--d:0.78s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 825.8C582 801.4 1203 781.3 1940 766.9" style="--d:0.37s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 831.2C582 744.9 1203 851.6 1940 775.4" style="--d:0.68s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 836.5C582 824.7 1203 785.7 1940 783.8" style="--d:0.26s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 841.9C582 743.2 1203 881.1 1940 792.3" style="--d:0.57s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 847.3C582 816.7 1203 821.4 1940 800.8" style="--d:0.15s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 852.7C582 772.7 1203 879.2 1940 809.2" style="--d:0.46s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 858.1C582 840.0 1203 825.8 1940 817.7" style="--d:0.77s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 863.5C582 771.0 1203 908.7 1940 826.2" style="--d:0.35s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 868.8C582 832.0 1203 861.5 1940 834.6" style="--d:0.66s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 874.2C582 769.2 1203 938.1 1940 843.1" style="--d:0.24s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 879.6C582 855.2 1203 865.9 1940 851.5" style="--d:0.55s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 885.0C582 798.8 1203 936.2 1940 860.0" style="--d:0.14s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 890.4C582 878.5 1203 870.3 1940 868.5" style="--d:0.44s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 895.8C582 797.0 1203 965.7 1940 876.9" style="--d:0.75s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 901.2C582 870.5 1203 906.0 1940 885.4" style="--d:0.33s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 906.5C582 826.5 1203 963.8 1940 893.8" style="--d:0.64s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 911.9C582 893.8 1203 910.4 1940 902.3" style="--d:0.23s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 917.3C582 824.8 1203 993.3 1940 910.8" style="--d:0.53s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 922.7C582 885.8 1203 946.1 1940 919.2" style="--d:0.12s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 928.1C582 823.1 1203 1022.7 1940 927.7" style="--d:0.42s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 933.5C582 909.1 1203 950.5 1940 936.2" style="--d:0.73s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 938.8C582 852.6 1203 1020.9 1940 944.6" style="--d:0.32s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 944.2C582 932.4 1203 955.0 1940 953.1" style="--d:0.62s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 949.6C582 850.9 1203 1050.3 1940 961.5" style="--d:0.21s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 955.0C582 924.4 1203 990.6 1940 970.0" style="--d:0.51s;opacity:0.79"></path>
+  </svg>
+  <div class="wrap">
+    <div class="logo-lockup" data-a=""><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU<br>Nile University Student Union</span></div>
+    <h1 data-a="" style="--i:1">Where does the SU <span class="money">money</span> go?</h1>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 2: Every student pays in">
+  <svg class="flow" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path pathLength="1" d="M-20 620.0C420 620.0 520 705 1080 705H1940" style="stroke-width:10.6;--d:0.1s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 638.9C420 638.9 520 715 1080 715H1940" style="stroke-width:10.6;--d:0.31s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 657.9C420 657.9 520 725 1080 725H1940" style="stroke-width:10.6;--d:0.52s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 676.8C420 676.8 520 735 1080 735H1940" style="stroke-width:10.6;--d:0.13s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 695.8C420 695.8 520 745 1080 745H1940" style="stroke-width:10.6;--d:0.34s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 714.7C420 714.7 520 755 1080 755H1940" style="stroke-width:10.6;--d:0.55s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 733.7C420 733.7 520 765 1080 765H1940" style="stroke-width:10.6;--d:0.16s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 752.6C420 752.6 520 775 1080 775H1940" style="stroke-width:10.6;--d:0.37s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 771.6C420 771.6 520 785 1080 785H1940" style="stroke-width:10.6;--d:0.58s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 790.5C420 790.5 520 795 1080 795H1940" style="stroke-width:10.6;--d:0.19s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 809.5C420 809.5 520 805 1080 805H1940" style="stroke-width:10.6;--d:0.4s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 828.4C420 828.4 520 815 1080 815H1940" style="stroke-width:10.6;--d:0.61s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 847.4C420 847.4 520 825 1080 825H1940" style="stroke-width:10.6;--d:0.22s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 866.3C420 866.3 520 835 1080 835H1940" style="stroke-width:10.6;--d:0.43s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 885.3C420 885.3 520 845 1080 845H1940" style="stroke-width:10.6;--d:0.64s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 904.2C420 904.2 520 855 1080 855H1940" style="stroke-width:10.6;--d:0.25s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 923.2C420 923.2 520 865 1080 865H1940" style="stroke-width:10.6;--d:0.46s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 942.1C420 942.1 520 875 1080 875H1940" style="stroke-width:10.6;--d:0.67s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 961.1C420 961.1 520 885 1080 885H1940" style="stroke-width:10.6;--d:0.28s;--t:1.6s"></path>
+    <path pathLength="1" d="M-20 980.0C420 980.0 520 895 1080 895H1940" style="stroke-width:10.6;--d:0.49s;--t:1.6s"></path>
+    <path class="drift" d="M1090 750H1940"></path><path class="drift" d="M1090 806H1940"></path><path class="drift" d="M1090 858H1940"></path>
+  </svg>
+  <div class="wrap">
+    <h2 class="top" data-a="">Every student pays in</h2>
+    <div class="sum">
+      <div data-a="" style="--i:3"><p class="num">~4,000</p><p>students</p></div>
+      <p class="num op" data-a="" style="--i:6">×</p>
+      <div data-a="" style="--i:7"><p class="num">500 EGP</p><p>each, per semester</p></div>
+      <p class="num op" data-a="" style="--i:16">=</p>
+      <div data-a="" style="--i:18"><p class="num total money">~2M EGP</p><p>every semester</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" aria-label="Slide 3: Split three ways">
+  <svg class="flow" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path pathLength="1" d="M-20 560H432" style="stroke-width:200;--d:0.1s;--t:0.6s"></path>
+    <path pathLength="1" d="M430 520C650 520 650 310 850 310H1010" style="stroke-width:120;--d:0.6s;--t:0.8s"></path>
+    <path pathLength="1" d="M430 610C650 610 650 600 850 600" style="stroke-width:60;--d:0.6s;--t:0.8s"></path>
+    <path pathLength="1" d="M430 650C650 650 650 870 850 870H1010" style="stroke-width:20;--d:0.6s;--t:0.8s"></path>
+    <path pathLength="1" d="M848 580.0C930 580.0 930 520 1010 520" style="stroke-width:20;--d:1.3s;--t:0.6s"></path>
+    <path pathLength="1" d="M848 597.5C930 597.5 930 580 1010 580" style="stroke-width:15;--d:1.3s;--t:0.6s"></path>
+    <path pathLength="1" d="M848 610.5C930 610.5 930 627 1010 627" style="stroke-width:11;--d:1.3s;--t:0.6s"></path>
+    <path pathLength="1" d="M848 620.0C930 620.0 930 667 1010 667" style="stroke-width:8;--d:1.3s;--t:0.6s"></path>
+    <path pathLength="1" d="M848 627.0C930 627.0 930 700 1010 700" style="stroke-width:6;--d:1.3s;--t:0.6s"></path>
+    <path class="drift" d="M-20 500H430C650 500 650 290 850 290H1010"></path><path class="drift" d="M430 550C650 550 650 340 850 340H1010"></path><path class="drift" d="M-20 612H430C650 612 650 602 850 602"></path>
+  </svg>
+  <div class="wrap">
+    <h2 class="top" data-a="">Split three ways</h2>
+    <p class="num pot" data-a="" style="--i:5">~2M EGP</p>
+    <img class="face" src="img/ahmed-shalaby.jpg" alt="Ahmed Shalaby" data-a="" style="--i:14">
+    <div class="share" style="top:186px">
+      <p class="num money" data-a="" style="--i:15">60%</p>
+      <p class="amount" data-a="" style="--i:16">~1.2M EGP for the SU</p>
+      <p data-a="" style="--i:17"><strong>Ahmed Shalaby</strong>, Treasurer, is responsible for this budget.</p>
+    </div>
+    <p class="rank" data-a="" style="--i:24;top:504px">Top rank</p>
+    <p class="rank" data-a="" style="--i:24;top:684px">Lowest rank</p>
+    <div class="share" style="top:480px">
+      <p class="num money" data-a="" style="--i:21">30%</p>
+      <p class="amount" data-a="" style="--i:22">~600K EGP for clubs</p>
+      <p data-a="" style="--i:23">The Club Association, led by <strong>Karim Tantawy</strong>, ranks the clubs. Higher rank, bigger budget.</p>
+    </div>
+    <div class="share" style="top:796px">
+      <p class="num money" data-a="" style="--i:28">10%</p>
+      <p class="amount" data-a="" style="--i:29">~200K EGP for academics</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide process" aria-label="Slide 4: Every pound follows the process">
+  <svg class="flow" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path pathLength="1" d="M-20 560H442" style="stroke-width:100;--d:0.25s;--t:0.5s"></path>
+    <path pathLength="1" d="M440 560H992" style="stroke-width:100;--d:0.85s;--t:0.5s"></path>
+    <path pathLength="1" d="M990 560H1330" style="stroke-width:100;--d:1.5s;--t:0.5s"></path>
+    <path class="drift" d="M-20 540H1330"></path><path class="drift" d="M-20 584H1330"></path>
+  </svg>
+  <div class="wrap">
+    <h2 class="top" data-a="">Every pound follows the process</h2>
+    <p class="lead" data-a="" style="--i:2">SU or club, the rules are the same.</p>
+    <div class="sheet" data-a="" style="--i:6;left:240px;rotate:-2deg"><p class="num">PR</p><h3>Purchase Request</h3><p>What we want to buy, and why.</p></div>
+    <div class="sheet" data-a="" style="--i:15;left:800px;rotate:1.5deg"><p class="num">PO</p><h3>Purchase Order</h3><p>The approved order to the supplier.</p></div>
+    <div class="supplier">
+      <h3 data-a="" style="--i:23">The supplier gets paid</h3>
+      <p lang="ar" dir="rtl" data-a="" style="--i:26">فاتورة ضريبية</p>
+      <p data-a="" style="--i:27">No tax invoice, no payment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide close" aria-label="Slide 5: Now you know where it goes">
+  <svg class="flow" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path pathLength="1" d="M-20 745.0C582 665.0 1203 710.0 1940 640.0" style="--d:0.10s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 750.4C582 732.3 1203 656.6 1940 648.5" style="--d:0.41s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 755.8C582 663.3 1203 739.4 1940 656.9" style="--d:0.71s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 761.2C582 724.3 1203 692.3 1940 665.4" style="--d:0.30s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 766.5C582 661.5 1203 768.8 1940 673.8" style="--d:0.60s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 771.9C582 747.5 1203 696.7 1940 682.3" style="--d:0.19s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 777.3C582 691.1 1203 767.0 1940 690.8" style="--d:0.50s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 782.7C582 770.8 1203 701.1 1940 699.2" style="--d:0.80s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 788.1C582 689.3 1203 796.4 1940 707.7" style="--d:0.39s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 793.5C582 762.8 1203 736.8 1940 716.2" style="--d:0.69s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 798.8C582 718.8 1203 794.6 1940 724.6" style="--d:0.28s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 804.2C582 786.1 1203 741.2 1940 733.1" style="--d:0.59s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 809.6C582 717.1 1203 824.0 1940 741.5" style="--d:0.17s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 815.0C582 778.1 1203 776.9 1940 750.0" style="--d:0.48s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 820.4C582 715.4 1203 853.5 1940 758.5" style="--d:0.78s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 825.8C582 801.4 1203 781.3 1940 766.9" style="--d:0.37s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 831.2C582 744.9 1203 851.6 1940 775.4" style="--d:0.68s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 836.5C582 824.7 1203 785.7 1940 783.8" style="--d:0.26s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 841.9C582 743.2 1203 881.1 1940 792.3" style="--d:0.57s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 847.3C582 816.7 1203 821.4 1940 800.8" style="--d:0.15s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 852.7C582 772.7 1203 879.2 1940 809.2" style="--d:0.46s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 858.1C582 840.0 1203 825.8 1940 817.7" style="--d:0.77s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 863.5C582 771.0 1203 908.7 1940 826.2" style="--d:0.35s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 868.8C582 832.0 1203 861.5 1940 834.6" style="--d:0.66s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 874.2C582 769.2 1203 938.1 1940 843.1" style="--d:0.24s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 879.6C582 855.2 1203 865.9 1940 851.5" style="--d:0.55s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 885.0C582 798.8 1203 936.2 1940 860.0" style="--d:0.14s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 890.4C582 878.5 1203 870.3 1940 868.5" style="--d:0.44s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 895.8C582 797.0 1203 965.7 1940 876.9" style="--d:0.75s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 901.2C582 870.5 1203 906.0 1940 885.4" style="--d:0.33s;opacity:0.79"></path>
+    <path pathLength="1" d="M-20 906.5C582 826.5 1203 963.8 1940 893.8" style="--d:0.64s;opacity:0.40"></path>
+    <path pathLength="1" d="M-20 911.9C582 893.8 1203 910.4 1940 902.3" style="--d:0.23s;opacity:0.57"></path>
+    <path pathLength="1" d="M-20 917.3C582 824.8 1203 993.3 1940 910.8" style="--d:0.53s;opacity:0.73"></path>
+    <path pathLength="1" d="M-20 922.7C582 885.8 1203 946.1 1940 919.2" style="--d:0.12s;opacity:0.90"></path>
+    <path pathLength="1" d="M-20 928.1C582 823.1 1203 1022.7 1940 927.7" style="--d:0.42s;opacity:0.51"></path>
+    <path pathLength="1" d="M-20 933.5C582 909.1 1203 950.5 1940 936.2" style="--d:0.73s;opacity:0.68"></path>
+    <path pathLength="1" d="M-20 938.8C582 852.6 1203 1020.9 1940 944.6" style="--d:0.32s;opacity:0.84"></path>
+    <path pathLength="1" d="M-20 944.2C582 932.4 1203 955.0 1940 953.1" style="--d:0.62s;opacity:0.46"></path>
+    <path pathLength="1" d="M-20 949.6C582 850.9 1203 1050.3 1940 961.5" style="--d:0.21s;opacity:0.62"></path>
+    <path pathLength="1" d="M-20 955.0C582 924.4 1203 990.6 1940 970.0" style="--d:0.51s;opacity:0.79"></path>
+  </svg>
+  <div class="wrap">
+    <h1 data-a="">Now you know <span class="money">where it goes.</span></h1>
+    <div class="ask" data-a="" style="--i:5;left:170px"><h3>Ahmed Shalaby</h3><p>Ask about the SU budget</p></div>
+    <div class="ask" data-a="" style="--i:7;left:790px"><h3>Karim Tantawy</h3><p>Ask about club budgets</p></div>
+  </div>
+</section>
+
+<div class="brand" aria-hidden="true"><svg viewBox="18 10 98 120"><path d="M101.27 55.4726C108.264 60.9616 111.894 68.2653 113 77C113.133 80.7688 113.116 84.534 113.098 88.3047C113.096 89.3838 113.095 90.4629 113.093 91.5747C113.088 95.0082 113.075 98.4416 113.062 101.875C113.057 104.208 113.053 106.542 113.049 108.875C113.038 114.583 113.021 120.292 113 126C107.39 126 101.78 126 96 126C95.9854 124.517 95.9708 123.034 95.9558 121.505C95.8977 115.992 95.8205 110.48 95.7375 104.967C95.7043 102.583 95.6763 100.199 95.6535 97.8149C95.6199 94.3841 95.5676 90.954 95.5117 87.5234C95.5053 86.4607 95.4989 85.398 95.4923 84.3031C95.3841 78.8331 95.1864 74.6661 92 70C86.5149 65.7719 81.907 64.2791 75 65C70.3 66.7173 67.7904 68.8661 65 73C64.0276 75.9172 63.8483 77.888 63.7947 80.9304C63.7747 81.9312 63.7548 82.932 63.7342 83.9632C63.7175 85.0414 63.7008 86.1196 63.6836 87.2305C63.6628 88.336 63.642 89.4416 63.6206 90.5806C63.5551 94.1162 63.4962 97.6518 63.4375 101.187C63.3943 103.583 63.3507 105.978 63.3066 108.373C63.1995 114.249 63.0982 120.124 63 126C57.39 126 51.78 126 46 126C45.8507 118.672 45.7423 111.344 45.6704 104.015C45.6404 101.526 45.5995 99.0377 45.5473 96.5493C45.4739 92.9545 45.4404 89.3611 45.414 85.7656C45.3831 84.6682 45.3521 83.5709 45.3202 82.4402C45.3162 73.1766 48.0514 65.5418 54.1793 58.4932C66.0845 46.6738 87.5727 46.5851 101.27 55.4726Z" fill="#fff"></path><path d="M21 13C26.61 13 32.22 13 38 13C38.0146 14.4832 38.0292 15.9665 38.0442 17.4946C38.1022 23.0076 38.1795 28.5201 38.2625 34.0327C38.2957 36.4168 38.3237 38.8009 38.3464 41.1851C38.38 44.6159 38.4324 48.046 38.4883 51.4766C38.4947 52.5393 38.5011 53.602 38.5076 54.6969C38.6192 60.3345 39.137 64.0183 42 69C42.2488 71.3335 42.2488 71.3335 42.0742 73.5234C42.0194 74.3162 41.9646 75.109 41.9082 75.9258C41.8354 76.734 41.7625 77.5423 41.6875 78.375C41.6263 79.2064 41.565 80.0379 41.502 80.8945C41.3498 82.9309 41.177 84.9657 41 87C32.6497 84.4749 28.2544 80.1828 24.043 72.6367C21.0571 65.0882 20.722 57.6585 20.8047 49.6211C20.8075 48.5684 20.8103 47.5157 20.8133 46.4312C20.8244 43.0998 20.8495 39.7688 20.875 36.4375C20.885 34.166 20.8942 31.8945 20.9023 29.623C20.9243 24.0819 20.9588 18.541 21 13Z" fill="#018BCE"></path><path d="M71 13C76.61 13 82.22 13 88 13C88 23.56 88 34.12 88 45C82.39 45 76.78 45 71 45C71 34.44 71 23.88 71 13Z" fill="#018BCE"></path><path d="M82 69C82.99 69.33 83.98 69.66 85 70C84.2031 75.8745 81.2103 79.0222 77 83C71.4401 87 71.4401 87 68 87C67.6073 76.9877 67.6073 76.9877 70 73C73.8318 68.9492 76.5201 68.4926 82 69Z" fill="#018BCE"></path><circle cx="55.5" cy="34.5" r="8.5" fill="#fff"></circle></svg><span>NUSU</span></div>
+<div class="counter" aria-live="polite"><b id="cur">01</b> / <span id="tot">5</span></div>
+<div class="progress" id="bar"></div>
+</div>
+
+<script src="deck.js"></script>
+
+</body></html>
