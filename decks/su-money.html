@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="deck-version" content="3">
+<meta name="deck-version" content="4">
 <title>Where does the SU money go?</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="nusu.css">
@@ -42,6 +42,9 @@
   .sum .op { color: var(--muted); font-size: 90px; }
   .sum .total { font-size: 176px; }
   .sum p:not(.num) { margin-top: 14px; font-size: 30px; }
+
+  /* .on-press blocks hold their entrance until the next forward key (script at the end). */
+  body:not(.kit-edit):not(.kit-embed) .stage > .is-active .on-press [data-a] { animation-play-state: paused; animation-delay: calc(var(--i, 0) * 70ms); }
 
   /* 3: the split */
   .pot { left: 170px; top: 516px; font-size: 74px; color: var(--ink); line-height: 88px; }
@@ -161,12 +164,12 @@
   </svg>
   <div class="wrap">
     <h2 class="top" data-a="">Every student pays in</h2>
-    <div class="sum">
-      <div data-a="" style="--i:3"><p class="num">~4,000</p><p>students</p></div>
-      <p class="num op" data-a="" style="--i:6">×</p>
-      <div data-a="" style="--i:7"><p class="num">500 EGP</p><p>each, per semester</p></div>
-      <p class="num op" data-a="" style="--i:16">=</p>
-      <div data-a="" style="--i:18"><p class="num total money">~2M EGP</p><p>every semester</p></div>
+    <div class="sum on-press">
+      <div data-a="" style="--i:0"><p class="num">~4,000</p><p>students</p></div>
+      <p class="num op" data-a="" style="--i:3">×</p>
+      <div data-a="" style="--i:4"><p class="num">500 EGP</p><p>each, per semester</p></div>
+      <p class="num op" data-a="" style="--i:9">=</p>
+      <div data-a="" style="--i:11"><p class="num total money">~2M EGP</p><p>every semester</p></div>
     </div>
   </div>
 </section>
@@ -283,5 +286,17 @@
 </div>
 
 <script src="deck.js"></script>
+<script>
+  // First forward key on a slide with a waiting .on-press block reveals it; the next one changes slide.
+  // Playing the paused animations leaves nothing in the DOM for the editor to save.
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('kit-edit') || !['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) return;
+    const waiting = [...document.querySelectorAll('.stage > .is-active .on-press [data-a]')].flatMap(el => el.getAnimations()).filter(a => a.playState === 'paused');
+    if (!waiting.length) return;
+    waiting.forEach(a => a.play());
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+</script>
 
 </body></html>
